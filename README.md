@@ -18,25 +18,31 @@
 
 ---
 
-Create a list, share it with your family or flatmates through a **QR code or a link**, and everyone adds
-what's running out at home. At the supermarket, tap whatever you pick up and it **disappears from
-everyone's phone at once**. And if you don't know what to cook, the recipe book tells you which ingredients
-you're missing and adds them all to the list at once.
+Create a list, share it with your family or flatmates through a **QR code or a link**, and everyone jots
+down what's running out at home. At the supermarket the list is sorted by aisle: tick the circle next to
+whatever you pick up and it **disappears from everyone's phone at once**. And if you don't know what to
+cook, the recipe book tells you which ingredients you're missing and adds them all to the list in one go.
 
+Every product has its own **hand-crafted illustration** (265 of them, drawn in code), there are **294
+products** across 13 supermarket sections, and anything that isn't in the catalog can be typed in as is.
 It runs in any browser, is designed mobile-first and can be installed on the home screen like an app.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/2-lista.webp" width="200" alt="List grouped by supermarket section"><br><sub><b>What's missing, by section</b></sub></td>
-    <td align="center"><img src="docs/capturas/3-mis-listas.webp" width="200" alt="List switcher"><br><sub><b>Several lists</b></sub></td>
-    <td align="center"><img src="docs/capturas/5-compartir.webp" width="200" alt="Sharing a list with a QR code or a link"><br><sub><b>Share with a QR code or link</b></sub></td>
+    <td align="center"><img src="docs/capturas/2-lista.webp" width="160" alt="The list, grouped by aisle"><br><sub><b>What's missing, by aisle</b></sub></td>
+    <td align="center"><img src="docs/capturas/3-buscar.webp" width="160" alt="Search results rising from the search bar"><br><sub><b>Search as you type</b></sub></td>
+    <td align="center"><img src="docs/capturas/4-recientes.webp" width="160" alt="Recently used products and the store sections"><br><sub><b>Re-add with one tap</b></sub></td>
+    <td align="center"><img src="docs/capturas/5-cantidad.webp" width="160" alt="Quantity and note of a product"><br><sub><b>Quantity and notes</b></sub></td>
+    <td align="center"><img src="docs/capturas/8-seccion.webp" width="160" alt="A supermarket section from A to Z"><br><sub><b>Browse a section</b></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/capturas/6-recetas.webp" width="200" alt="Recipe book"><br><sub><b>Recipe book</b></sub></td>
-    <td align="center"><img src="docs/capturas/7-receta.webp" width="200" alt="Recipe showing the missing ingredients"><br><sub><b>What you need to cook it</b></sub></td>
-    <td align="center"><img src="docs/capturas/1-login.webp" width="200" alt="Sign in"><br><sub><b>Sign in</b></sub></td>
+    <td align="center"><img src="docs/capturas/6-mis-listas.webp" width="160" alt="List switcher"><br><sub><b>Several lists</b></sub></td>
+    <td align="center"><img src="docs/capturas/7-compartir.webp" width="160" alt="Sharing a list with a QR code or a link"><br><sub><b>Share with a QR or link</b></sub></td>
+    <td align="center"><img src="docs/capturas/9-recetas.webp" width="160" alt="Recipe book"><br><sub><b>Recipe book</b></sub></td>
+    <td align="center"><img src="docs/capturas/10-receta.webp" width="160" alt="Recipe showing the missing ingredients"><br><sub><b>What you need to cook it</b></sub></td>
+    <td align="center"><img src="docs/capturas/1-login.webp" width="160" alt="Sign-in screen with a live demo"><br><sub><b>Sign in</b></sub></td>
   </tr>
 </table>
 
@@ -44,15 +50,17 @@ It runs in any browser, is designed mobile-first and can be installed on the hom
 
 | Feature | What it does |
 |---|---|
-| 🛒 **Shared lists** | Several lists (home, beach flat, a birthday party…), each with an owner and members. The app opens the one you're using; switch from the title, «Mis listas ▾» (*my lists*). |
-| ⚡ **Real time** | Whatever someone adds, edits or picks up shows up instantly on everyone else's phone. |
-| 🔗 **Invites** | Through a QR code or a link, which arrives on WhatsApp or Telegram with a rich preview card. The owner can renew the code or remove members. |
-| 🔎 **Search** | 220 products across 13 supermarket sections. Tolerant to missing accents and typos («platano», «yogurt»). Anything not in the catalog can be typed in, and the app guesses its section and drawing. |
-| 🧺 **By section** | The list is sorted by aisle (fruit, butcher, dairy…), with quantity and a note per product, plus «Utilizado recientemente» (*recently used*) to re-add anything with one tap and every section's products from A to Z. |
-| ✅ **Only what's missing** | Each product is a tile: tap it when you have it and it leaves the list, with «Deshacer» (*undo*). No cart to empty afterwards. |
-| 🍳 **Recipes** | 15 classic Spanish dishes. Each one marks which ingredients you're missing and adds them all to the list at once. |
-| 🫒 **Pantry look** | A coloured illustration for every product, the list grouped by aisle in readable rows, and a small palette where each colour has one job. Offline notice and an «En directo» (*live*) indicator. |
-| 📱 **Installable** | Add it to the home screen; it opens instantly thanks to the *service worker* cache. |
+| 🛒 **Shared lists** | Several lists (home, the beach flat, a birthday party…), each with an owner and members. The app opens the one you're using; switch from the list name at the top («Casa ▾»), where you can also create a new one or join with a link. |
+| ⚡ **Real time** | Whatever someone adds, edits or picks up shows up instantly on everyone else's phone, with an «En directo» (*live*) indicator and a short «Cambiado por otra persona» (*changed by someone else*) notice. |
+| 🔗 **Invites** | Through a QR code or a link, which arrives on WhatsApp or Telegram with a rich preview card. The owner can renew the code, rename the list or remove members. |
+| ✅ **Only what's missing** | The list is just what you need, grouped by supermarket aisle. Tick the circle when you have something and it leaves the list, with «Deshacer» (*undo*). No cart to empty afterwards. |
+| ✏️ **Quantity and notes** | Tap a product to change how many you need or add a note («Maduros, para ensalada», *ripe, for salad*). It also shows who added it. |
+| 🔎 **Search** | A search bar always within thumb's reach. It shows the products whose name starts with what you type (accents and plurals don't matter: «tomates» finds «Tomate») and offers to jot down anything else «tal cual» (*as typed*), guessing its section and drawing. |
+| 🔁 **Recently used** | «Utilizado recientemente» (*recently used*): a grid with your latest products under the list, re-added with one tap. |
+| 🗂️ **Browse by section** | Every section of the store opens its products from A to Z, for when you'd rather look than type. |
+| 🍳 **Recipes** | 15 classic Spanish dishes. Each one marks which ingredients are missing from the list you choose and jots them all down at once, with undo. |
+| 🎨 **Hand-crafted illustrations** | 265 painted illustrations with one consistent look: no emoji, no icon pack. Fruit shows its skin, cheese its holes, packaging its cap and label. |
+| 📱 **Installable** | Add it to the home screen; it opens instantly thanks to the *service worker* cache, with an offline notice and update prompts. |
 | 🔐 **Your account, your data** | Email and password. You can delete your account from the app, which first shows what will happen to each of your lists. |
 
 ## Under the hood
@@ -63,8 +71,9 @@ It runs in any browser, is designed mobile-first and can be installed on the hom
 - **Secure sessions without `localStorage`.** The *access token* (JWT, 15 min) lives in memory only. It's
   renewed with a *refresh token* in an `HttpOnly` cookie that rotates on every use; if an old one is
   reused (a sign of theft), the whole session is revoked. Renewal is coordinated across browser tabs.
-- **Typo-tolerant search** in PostgreSQL with `pg_trgm` and `unaccent`: prefix matching first and, if
-  that finds nothing, trigram similarity.
+- **Search** in PostgreSQL with `pg_trgm` and `unaccent` over a normalized name: word-prefix matching
+  first and, if that finds nothing, trigram similarity. The web app then keeps only what starts with
+  what was typed, so results never feel random.
 - **Authorization on every operation.** Non-members of a list get a *404*, so they can't even tell it
   exists. Rate limiting on sign-in, sign-up and invites.
 - **Cold start cut from 40 s to 8 s.** On Vercel the API scales to zero and boots on a single CPU. The
@@ -72,7 +81,23 @@ It runs in any browser, is designed mobile-first and can be installed on the hom
   for one CPU.
 - **Link previews.** Open Graph tags generated at build time, with a dedicated variant for invite links
   («Te han invitado a una lista de la compra», *you've been invited to a shopping list*).
-- **Properly tested:** 105 backend integration tests against a real PostgreSQL (Testcontainers) and 29
+- **Illustrations as code.** The 265 drawings are SVGs generated by a Python script
+  ([`generar.py`](frontend/scripts/dibujos/generar.py)), so they all share one hand: light from the top
+  left (a gradient with bounced light on the shadow side), a soft cast shadow, paper grain, and textures
+  clipped inside each shape (citrus pores, strawberry seeds, marbled meat). Packaging comes from about 20
+  templates (bottle, jar, can, carton, bag…) with screw caps, printed labels and reflections. Textures use
+  seeded randomness, so every run produces exactly the same files.
+- **Which drawing goes with which product** is decided by word rules
+  ([`drawings.ts`](frontend/src/products/drawings.ts)), from the most specific to the most general
+  («queso de cabra» before «queso»), with Spanish plurals. That's why hand-typed items get a sensible
+  drawing too, and a test checks that every catalog product has its own.
+- **A small design system.** Colors are OKLCH tokens with verified AA contrast, and each one has a single
+  meaning: olive is what you tap, lemon is what counts, chickpea is soft backgrounds, tomato is delete. One
+  typeface (Atkinson Hyperlegible Next), chosen to be readable at a glance in a supermarket aisle.
+- **Motion only when it means something.** Products travel between «Utilizado recientemente» and the list
+  with the View Transitions API and the counter bumps when it changes; all of it respects
+  `prefers-reduced-motion`.
+- **Properly tested:** 103 backend integration tests against a real PostgreSQL (Testcontainers) and 330
   frontend tests, run by GitHub Actions on every *push*.
 
 ## Tech stack
@@ -93,11 +118,12 @@ session cookie can be `SameSite=Strict`.
 
 | Layer | Technologies |
 |---|---|
-| **Languages** | Java 21 (~3,100 lines + 1,800 of tests) · TypeScript (~5,900) · SQL · CSS (Tailwind) |
+| **Languages** | Java 21 (~3,000 lines + 1,750 of tests) · TypeScript (~6,000 + 700 of tests) · Python (~1,500, the illustrations) · SQL · CSS (Tailwind) |
 | **Backend** | Spring Boot 4.2 · Spring Web MVC · Spring Security (JWT, BCrypt) · Spring Data JPA / Hibernate · JdbcClient · Bean Validation · Flyway · SSE · Lombok · Maven |
 | **Database** | PostgreSQL 18 · `pg_trgm` + `unaccent` · Neon in production |
 | **Frontend** | React 19 · Vite 8 · React Router 8 · Tailwind CSS 4 · shadcn/ui + Radix UI · lucide-react · sonner · fetch-event-source · qrcode.react · vite-plugin-pwa (Workbox) |
 | **Infrastructure** | Vercel (static web app + API container) · Docker and Docker Compose · Caddy (automatic HTTPS) · GitHub Actions |
+| **Illustrations** | A Python script that generates SVG (gradients, clip paths, filters) |
 | **Quality** | JUnit 5 + Testcontainers · Vitest · oxlint · strict TypeScript |
 
 <details>
@@ -114,7 +140,7 @@ session cookie can be `SameSite=Strict`.
 | **JdbcClient** | Plain SQL where it fits better: search and recipes. |
 | **Bean Validation** | Checks incoming data before it reaches the business logic. |
 | **Server-Sent Events** | Real time: the server pushes every change over a connection the browser keeps open. |
-| **Flyway** | Versions the schema: each change is a `V{n}__description.sql` file applied automatically at startup. |
+| **Flyway** | Versions the schema and the catalog: each change is a `V{n}__description.sql` file applied automatically at startup (V11 added 74 products). |
 | **Spring Boot Actuator** | `/actuator/health`, to know when the API is ready. |
 
 ### Frontend
@@ -125,6 +151,7 @@ session cookie can be `SameSite=Strict`.
 | **Vite 8** | Instant dev server and optimized production build. Proxies `/api` to the backend during development. |
 | **React Router 8** | Client-side navigation between screens. |
 | **Tailwind CSS 4** | Utility-class styling. Colors are OKLCH CSS variables with verified AA contrast (a single light theme: olive, lemon, chickpea and tomato). |
+| **View Transitions API** | Products travel between «Utilizado recientemente» and the list when they're added or removed. |
 | **shadcn/ui + Radix UI** | Accessible components (sheets, dialogs, menus) with focus, keyboard and screen-reader support built in. |
 | **fetch-event-source** | SSE client that sends the *token* in a header and reconnects automatically. |
 | **vite-plugin-pwa** | Manifest, icons, iPhone splash screens and the *service worker* (caches the app, never API data). |
@@ -178,12 +205,15 @@ session cookie can be `SameSite=Strict`.
 │       ├── auth/           session and protected routes
 │       ├── pages/          screens
 │       ├── components/     reusable components (and shadcn's ui/)
-│       ├── items/          list tiles, recent items
+│       ├── items/          list rows, grouping by aisle, recently used
 │       ├── lists/          list switcher, invites, real time
 │       ├── products/       search and catalog sections
 │       ├── recipes/        recipe logic
 │       ├── account/        account deletion
 │       └── pwa/            install and updates
+│   ├── public/dibujos/     the 265 product illustrations (generated SVG)
+│   └── scripts/dibujos/    generar.py, the script that draws them
+├── docs/capturas/          README screenshots
 ├── backup/                 backups (self-hosting)
 ├── docker-compose.yml      PostgreSQL for development
 └── docker-compose.prod.yml self-hosted production
@@ -210,6 +240,12 @@ cd backend && ./mvnw test      # integration tests (needs Docker: Testcontainers
 cd frontend && npm test        # Vitest
 cd frontend && npm run lint    # oxlint
 cd frontend && npm run build   # type-checks and builds the production web app
+```
+
+To redraw the product illustrations after changing the script:
+
+```bash
+cd frontend && python3 -I scripts/dibujos/generar.py   # rewrites public/dibujos/*.svg
 ```
 
 Conventions and architecture decisions are documented (in Spanish) in [CLAUDE.md](CLAUDE.md).
