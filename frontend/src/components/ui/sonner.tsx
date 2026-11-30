@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
 /**
- * Avisos tipo "toast" (sonner) con los colores de la app. Arriba en el centro: abajo está la
- * barra de navegación. Siempre en oscuro, como la pizarra.
+ * Avisos tipo "toast" (sonner): una franja de tinta con letra blanca, que destaca sobre la app
+ * blanca, y la acción ("Deshacer") en limón. Arriba en el centro: abajo están el buscador y la
+ * barra de navegación. Los iconos van en blanco: en tinta, el aceituna o el tomate no se verían.
  */
 export function Toaster(props: ToasterProps) {
   return (
@@ -14,20 +15,26 @@ export function Toaster(props: ToasterProps) {
       offset={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
       mobileOffset={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
       icons={{
-        success: <CircleCheck className="size-4 text-success" />,
-        error: <CircleAlert className="size-4 text-destructive" />,
-        info: <Info className="size-4 text-primary" />,
+        success: <CircleCheck className="size-4" />,
+        error: <CircleAlert className="size-4" />,
+        info: <Info className="size-4" />,
         loading: <LoaderCircle className="size-4 animate-spin" />,
       }}
       style={
         {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)',
+          '--normal-bg': 'var(--foreground)',
+          '--normal-text': 'var(--background)',
+          '--normal-border': 'var(--foreground)',
           '--border-radius': 'var(--radius)',
         } as CSSProperties
       }
-      toastOptions={{ classNames: { toast: 'font-sans !rounded-md !shadow-md', actionButton: '!bg-primary !text-primary-foreground !font-semibold' } }}
+      toastOptions={{
+        classNames: {
+          toast: 'font-sans !rounded-lg !shadow-float',
+          description: '!text-background/80',
+          actionButton: '!bg-highlight !text-highlight-foreground !font-bold !rounded-full !px-3',
+        },
+      }}
       {...props}
     />
   )

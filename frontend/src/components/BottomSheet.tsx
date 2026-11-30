@@ -25,7 +25,7 @@ export function BottomSheet({ open, onClose, title, description, children, class
         {/* Asa visual: indica que es un panel deslizable */}
         <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-border" aria-hidden="true" />
         <SheetHeader className="px-5 pt-3 pb-3 text-left">
-          <SheetTitle className="chalk-title text-2xl">{title}</SheetTitle>
+          <SheetTitle className="text-lg font-bold">{title}</SheetTitle>
           {/* Radix pide descripción para lectores de pantalla; si no hay, se oculta visualmente */}
           <SheetDescription className={description ? undefined : 'sr-only'}>{description ?? title}</SheetDescription>
         </SheetHeader>

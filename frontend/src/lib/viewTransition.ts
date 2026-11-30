@@ -19,7 +19,7 @@ export function withViewTransition(update: () => void) {
 }
 
 /**
- * Nombre de transición de la ficha de un producto. Es el MISMO para su ficha en "Otras veces" y en
+ * Nombre de transición de la ficha de un producto. Es el MISMO para su ficha en "Utilizado recientemente" y en
  * lo que falta: por eso, al añadirlo, el navegador la ve como un único elemento que se mueve.
  * Tiene que ser un identificador CSS válido y único en la página, así que lo escrito a mano se
  * resume con un hash (no puede llevar espacios ni tildes).

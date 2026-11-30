@@ -29,7 +29,7 @@ export function RecipesPage() {
     <>
       <PageHeader title="Recetas" />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-5 lg:mx-0 lg:px-8">
-        <p className="text-muted-foreground">Elige un plato y te decimos qué ingredientes faltan en tu lista. Los añades con un toque.</p>
+        <p className="text-muted-foreground">Elige un plato y te decimos qué ingredientes faltan en tu lista. Los apuntas con un toque.</p>
         <FormAlert message={error} />
         {recipes === null && !error && (
           <div className="divide-y" aria-busy="true" aria-label="Cargando recetas">

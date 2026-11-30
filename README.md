@@ -48,10 +48,10 @@ It runs in any browser, is designed mobile-first and can be installed on the hom
 | ⚡ **Real time** | Whatever someone adds, edits or picks up shows up instantly on everyone else's phone. |
 | 🔗 **Invites** | Through a QR code or a link, which arrives on WhatsApp or Telegram with a rich preview card. The owner can renew the code or remove members. |
 | 🔎 **Search** | 220 products across 13 supermarket sections. Tolerant to missing accents and typos («platano», «yogurt»). Anything not in the catalog can be typed in, and the app guesses its section and drawing. |
-| 🧺 **By section** | The list is sorted by aisle (fruit, butcher, dairy…), with quantity and a note per product, plus «Otras veces» (*bought before*) to re-add anything with one tap and every section's products from A to Z. |
+| 🧺 **By section** | The list is sorted by aisle (fruit, butcher, dairy…), with quantity and a note per product, plus «Utilizado recientemente» (*recently used*) to re-add anything with one tap and every section's products from A to Z. |
 | ✅ **Only what's missing** | Each product is a tile: tap it when you have it and it leaves the list, with «Deshacer» (*undo*). No cart to empty afterwards. |
 | 🍳 **Recipes** | 15 classic Spanish dishes. Each one marks which ingredients you're missing and adds them all to the list at once. |
-| 🖍️ **Chalkboard look** | Hand-drawn chalk illustrations for every product and a colour code that reads at a glance. Offline notice and an «En directo» (*live*) indicator. |
+| 🫒 **Pantry look** | A coloured illustration for every product, the list grouped by aisle in readable rows, and a small palette where each colour has one job. Offline notice and an «En directo» (*live*) indicator. |
 | 📱 **Installable** | Add it to the home screen; it opens instantly thanks to the *service worker* cache. |
 | 🔐 **Your account, your data** | Email and password. You can delete your account from the app, which first shows what will happen to each of your lists. |
 
@@ -124,7 +124,7 @@ session cookie can be `SameSite=Strict`.
 | **React 19** | Component-based UI. |
 | **Vite 8** | Instant dev server and optimized production build. Proxies `/api` to the backend during development. |
 | **React Router 8** | Client-side navigation between screens. |
-| **Tailwind CSS 4** | Utility-class styling. Colors are OKLCH CSS variables with verified AA contrast (a single dark «chalkboard» theme). |
+| **Tailwind CSS 4** | Utility-class styling. Colors are OKLCH CSS variables with verified AA contrast (a single light theme: olive, lemon, chickpea and tomato). |
 | **shadcn/ui + Radix UI** | Accessible components (sheets, dialogs, menus) with focus, keyboard and screen-reader support built in. |
 | **fetch-event-source** | SSE client that sends the *token* in a header and reconnects automatically. |
 | **vite-plugin-pwa** | Manifest, icons, iPhone splash screens and the *service worker* (caches the app, never API data). |

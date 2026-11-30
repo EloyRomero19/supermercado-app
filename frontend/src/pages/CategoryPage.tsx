@@ -8,20 +8,16 @@ import { getCategories, getCategoryProducts } from '@/api/products'
 import type { Category, Item, Product } from '@/api/types'
 import { AppSkeleton } from '@/components/AppSkeleton'
 import { EmptyState } from '@/components/EmptyState'
-import { ProductTile } from '@/components/ProductTile'
+import { CatalogRow } from '@/components/CatalogRow'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/items/itemFeedback'
-import { productDrawing } from '@/products/drawings'
 
 type Loaded = { category: Category; products: Product[]; items: Item[] }
 
-/** Cuántos dibujos de la sección se ven en la cabecera, y su inclinación (como pegados a mano). */
-const HEADER_TILTS = ['-rotate-6', 'rotate-3', '-rotate-2']
-
 /**
- * Una sección del súper con TODOS sus productos de la A a la Z, en fichas: teja si ya está en la
- * lista (un toque lo quita), azul si no (un toque lo añade). Para repasar lo que falta sin
- * acordarse del nombre exacto. Al volver, la lista se recarga (se vuelve a montar ListPage).
+ * Una sección del súper con TODOS sus productos de la A a la Z, en filas: «Apuntado» si ya está en
+ * la lista (un toque lo quita), «+» si no (un toque lo añade). Para repasar la nevera o la despensa
+ * sin acordarse del nombre exacto. Al volver, la lista se recarga (se vuelve a montar ListPage).
  */
 export function CategoryPage() {
   const { listId = '', categoryId = '' } = useParams()
@@ -29,6 +25,11 @@ export function CategoryPage() {
   const [error, setError] = useState<string | null>(null)
   // Productos con una petición en marcha: no se pueden volver a tocar hasta que responda
   const [busy, setBusy] = useState<ReadonlySet<number>>(new Set())
+
+  // Se llega desde el final de la lista: sin esto, la página se abriría a la misma altura
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [categoryId])
 
   useEffect(() => {
     let ignore = false
@@ -48,9 +49,9 @@ export function CategoryPage() {
   }, [listId, categoryId])
 
   const back = (
-    <Button asChild variant="ghost" size="icon" className="size-11 rounded-full border-2 border-border">
+    <Button asChild variant="ghost" size="icon" className="-ml-2 size-11">
       <Link to={`/listas/${listId}`} aria-label="Volver a la lista">
-        <ArrowLeft className="chalk size-5" aria-hidden="true" />
+        <ArrowLeft className="size-5" aria-hidden="true" />
       </Link>
     </Button>
   )
@@ -67,8 +68,6 @@ export function CategoryPage() {
   const { category, products, items } = loaded
   const pendingOf = (productId: number) => items.find((item) => item.productId === productId)
   const inList = products.filter((product) => pendingOf(product.id)).length
-  // Tres dibujos distintos de la sección para la cabecera
-  const headerDrawings = [...new Set(products.map((p) => productDrawing(p.name, p.categoryName)))].slice(0, HEADER_TILTS.length)
 
   const setItems = (update: (items: Item[]) => Item[]) => setLoaded((prev) => prev && { ...prev, items: update(prev.items) })
   const setBusyFor = (productId: number, value: boolean) =>
@@ -106,53 +105,40 @@ export function CategoryPage() {
 
   return (
     <>
-      <header className="mx-auto w-full max-w-4xl px-4 pt-safe lg:px-8">
-        <div className="grid h-16 grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">
+      <header className="sticky top-0 z-30 border-b bg-background px-4 pt-safe lg:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-2">
           {back}
-          <h1 className="chalk-title truncate text-center text-2xl">{category.name}</h1>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-extrabold">{category.name}</h1>
+            <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+              {inList === 0 ? 'De la A a la Z' : `De la A a la Z, ${inList} en la lista`}
+            </p>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pt-2 pb-6 lg:px-8">
-        {headerDrawings.length > 0 && (
-          <div className="flex justify-center gap-6 py-2" aria-hidden="true">
-            {headerDrawings.map((src, index) => (
-              <img key={src} src={src} alt="" decoding="async" draggable={false} className={`size-20 ${HEADER_TILTS[index]}`} />
-            ))}
-          </div>
+      <main className="mx-auto w-full max-w-4xl px-4 pt-2 pb-6 lg:px-8">
+        {products.length === 0 ? (
+          <p className="py-4 text-muted-foreground">No hay productos en esta sección.</p>
+        ) : (
+          <ul className="divide-y" aria-label={`${category.name}, de la A a la Z`}>
+            {products.map((product) => {
+              const pending = pendingOf(product.id)
+              return (
+                <CatalogRow
+                  key={product.id}
+                  pending={pending !== undefined}
+                  name={product.name}
+                  categoryName={product.categoryName}
+                  quantity={pending?.quantity}
+                  busy={busy.has(product.id)}
+                  label={pending ? `${product.name} está en la lista. Toca para quitarlo` : `Apuntar ${product.name}`}
+                  onClick={() => toggle(product)}
+                />
+              )
+            })}
+          </ul>
         )}
-
-        <section aria-labelledby="az-title">
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 id="az-title" className="section-title text-base">
-              De la A a la Z
-            </h2>
-            <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-              {inList === 0 ? 'Nada de aquí en la lista' : `${inList} en la lista`}
-            </p>
-          </div>
-          {products.length === 0 ? (
-            <p className="text-muted-foreground">No hay productos en esta sección.</p>
-          ) : (
-            <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
-              {products.map((product) => {
-                const pending = pendingOf(product.id)
-                return (
-                  <ProductTile
-                    key={product.id}
-                    tone={pending ? 'need' : 'stock'}
-                    name={product.name}
-                    categoryName={product.categoryName}
-                    quantity={pending?.quantity}
-                    busy={busy.has(product.id)}
-                    label={pending ? `${product.name} está en la lista. Toca para quitarlo` : `Añadir ${product.name} a la lista`}
-                    onClick={() => toggle(product)}
-                  />
-                )
-              })}
-            </ul>
-          )}
-        </section>
       </main>
     </>
   )

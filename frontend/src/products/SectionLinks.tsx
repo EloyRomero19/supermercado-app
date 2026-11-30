@@ -28,19 +28,19 @@ export function SectionLinks({ listId }: { listId: string }) {
 
   return (
     <nav aria-labelledby="sections-title">
-      <h2 id="sections-title" className="section-title mb-3 text-base">
+      <h2 id="sections-title" className="mb-1 text-sm font-bold">
         Secciones
       </h2>
-      <ul className="divide-y overflow-hidden rounded-lg bg-card">
+      <ul className="divide-y">
         {categories.map((category) => (
           <li key={category.id}>
             <Link
               to={`/listas/${listId}/seccion/${category.id}`}
-              className="flex min-h-15 items-center gap-3 px-3 py-2 font-semibold outline-none transition-colors duration-150 hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-inset"
+              className="-mx-2 flex min-h-15 items-center gap-3 rounded-lg px-2 py-2 font-semibold outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
-              <img src={categoryDrawingUrl(category.name)} alt="" decoding="async" draggable={false} className="size-10 shrink-0" />
+              <img src={categoryDrawingUrl(category.name)} alt="" decoding="async" draggable={false} className="size-11 shrink-0 rounded-lg bg-muted p-1" />
               <span className="min-w-0 flex-1">{category.name}</span>
-              <ChevronRight className="chalk size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>
         ))}

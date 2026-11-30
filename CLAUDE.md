@@ -57,7 +57,7 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
 - Copias de seguridad: servicio `backup` en `docker-compose.prod.yml` (`backup/backup.sh`: `pg_dump -Fc` al arrancar y cada 24 h,
   guarda las 14 últimas en `backups/`, ignorada por git). Restaurar con `backup/restore.sh` (lo ejecuta el contenedor `backup`).
 - Usuario actual en controladores: `@CurrentUserId UUID userId` (meta-anotación de `@AuthenticationPrincipal`).
-- Invitaciones: QR (qrcode.react) con el enlace `/unirse/:codigo` + botón "Compartir enlace"; desde "Mis listas ▾" (o la pantalla sin listas), "Unirse con un enlace" abre un modal (`lists/JoinListDialog`) donde se pega (`extractInviteCode`).
+- Invitaciones: QR (qrcode.react) con el enlace `/unirse/:codigo` + botón "Compartir enlace"; desde el nombre de la lista «Casa ▾» (o la pantalla sin listas), "Unirse con un enlace" abre un modal (`lists/JoinListDialog`) donde se pega (`extractInviteCode`).
 - Autorización de listas SIEMPRE con `ListAccessService.requireMember/requireOwner` (404 a no-miembros, 403 a miembros sin permiso).
 - Entidades con clave asignada por nosotros (p. ej. `ListMember`) implementan `Persistable` para que `save()` haga INSERT y no merge.
 - Items siempre por `(listId, itemId)` (`findByIdAndListId`) para evitar IDOR. `ListItem` usa `@Version` (409 si hay edición concurrente).
@@ -79,55 +79,59 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   (datos privados). Solo se cachea el app shell. Nuevas versiones con aviso (`UpdatePrompt`), no automáticas.
 - Productos escritos a mano: icono (no se pinta) y sección deducidos al leer (`product.CustomItemIcons` + `IconGuesser`): primero el catálogo,
   luego el diccionario `backend/src/main/resources/custom-item-icons.txt` (palabras en singular, sin tildes). Ampliar ahí.
-- "Añadidos recientemente" (fichas bajo la lista): tabla `list_recent_item` (V6), se actualiza con un upsert al añadir un producto
+- "Añadidos recientemente" («Utilizado recientemente», rejilla de fichas bajo la lista): tabla `list_recent_item` (V6), se actualiza con un upsert al añadir un producto
   (`RecentItemRepository`). En el frontend, `applyListEvent` lo actualiza con cada producto nuevo que llega por SSE.
 - Navegación: las páginas con sesión cuelgan de `layout/AppLayout` (barra inferior `TabBar`: Listas, Recetas, Cuenta).
   Pestaña Listas (`/`, `HomePage`) = redirige a la lista principal (`pickListToShop`: la última abierta o la de más pendientes);
-  solo muestra contenido si no hay listas. Se cambia de lista con `lists/ListSwitcher` (píldora «Mis listas ▾» arriba a la izquierda, DropdownMenu con
+  solo muestra contenido si no hay listas. Se cambia de lista con `lists/ListSwitcher` (el nombre de la lista con «▾», dentro del `<h1>`, DropdownMenu con
   `modal={false}`), que también abre `NewListDialog`/`JoinListDialog`. `ListRoute` monta `ListPage` con `key={listId}`.
   Recetas (`pages/RecipesPage`, `RecipePage`): tablas `recipe`/`recipe_ingredient` (V7, ingredientes = productos del catálogo);
   muestra qué falta en la lista elegida (`recipes/missingIngredients`, por defecto `pickListToShop`) y lo añade con
   `POST /api/lists/{id}/items/bulk` (una transacción: todo o nada; "Deshacer" borra los nuevos y devuelve a su cantidad
-  los que el backend sumó a uno ya pendiente). Nuevas recetas = nueva migración. Pantalla de lista (`pages/ListPage`): arriba «Mis listas ▾» (`lists/ListSwitcher`, píldora)
-  y «Compartir» (QR, miembros, renombrar, salir/borrar); debajo el nombre a tiza, las iniciales de los miembros y
-  "Faltan N" + "En directo". Después: lo que falta (`items/ItemList`), «Otras veces» (`items/RecentItems`) y, al final, las
-  secciones (`products/SectionLinks`, cada una abre `pages/CategoryPage` en `/listas/:listId/seccion/:categoryId`: todos sus
-  productos de la A a la Z). Buscador FIJO abajo, encima de la barra de pestañas (`components/ProductSearch`: resultados en
-  fichas que suben). SOLO se enseñan los productos cuyo nombre EMPIEZA por lo escrito (con la ñ como letra propia: "pan"
-  no enseña "Pañales"), más el singular de un plural ("tomates" → "Tomate"); nada de "lo contiene en medio" ni de la
-  similitud del backend: despistan. Lo escrito tal cual es UNA FICHA MÁS al final ("Apuntar tal cual"), oculta si
-  coincide con un producto (también en plural); si nada empieza así, es lo ÚNICO que sale. En teja si ya está apuntado.
-  "+" o Enter: la coincidencia exacta, si no la primera ficha que se ve.
-  Todo producto se ve como una FICHA cuadrada (`components/ProductTile`: dibujo + nombre + nota, cantidad en una esquina;
-  el nombre NUNCA se corta: la ficha crece hacia abajo, con un hueco cuadrado invisible en la misma celda de rejilla):
-  teja (`bg-need`) = está en la lista, un toque lo QUITA (optimista, con "Deshacer"); azul pizarra (`bg-stock`) = se puede
-  añadir, un toque lo añade. Mantener pulsado (o clic derecho, o el botón oculto que aparece con el foco del teclado) abre
-  cantidad y nota. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE` del item (no hay estado
-  "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que falta). Las fichas que cambian de sitio se animan con View Transitions
-  (`lib/viewTransition.ts`: mismo `view-transition-name` en «Otras veces» y en lo que falta, así la ficha viaja); el buscador
-  y la `TabBar` llevan nombre propio para quedar por encima durante la transición.
+  los que el backend sumó a uno ya pendiente). Nuevas recetas = nueva migración. Pantalla de lista (`pages/ListPage`): arriba el logo, el nombre de la
+  lista con «▾» (`lists/ListSwitcher`) y «Compartir» (QR, miembros, renombrar, salir/borrar); debajo "Faltan N" (salta con
+  `animate-bump` al cambiar), "En directo" y las iniciales de los miembros. Después: lo que falta (`items/ItemList`), «Otras
+  veces» (`items/RecentItems`) y, al final, las secciones (`products/SectionLinks`, cada una abre `pages/CategoryPage` en
+  `/listas/:listId/seccion/:categoryId`: todos sus productos de la A a la Z, en filas). Buscador FIJO abajo, encima de la
+  barra de pestañas (`components/ProductSearch`: resultados en filas que suben). SOLO se enseñan los productos cuyo nombre
+  EMPIEZA por lo escrito (con la ñ como letra propia: "pan" no enseña "Pañales"), más el singular de un plural ("tomates" →
+  "Tomate"); nada de "lo contiene en medio" ni de la similitud del backend: despistan. Lo escrito tal cual es UNA FILA MÁS
+  al final ("Apuntar tal cual"), oculta si coincide con un producto (también en plural); si nada empieza así, es lo ÚNICO
+  que sale. "+" o Enter: la coincidencia exacta, si no la primera fila que se ve.
+  Lo que falta va en FILAS agrupadas por sección (`items/groupBySection`, en el orden de los pasillos de `sortItems`; sin
+  sección = «Otros»): círculo a la izquierda = "ya lo tengo", lo QUITA (optimista, con "Deshacer"); el resto de la fila
+  (dibujo, nombre, nota, «···») abre cantidad y nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
+  «+» aceituna, o «Apuntado» si ya está (un toque lo quita). «Utilizado recientemente» = rejilla de fichas cuadradas (4 por fila en el móvil, 8 en escritorio: dibujo, nombre y «+» en la esquina), solo las 8 más recientes y el resto con «Ver todas» (ahí se elige, no se lee; y así no obliga a bajar). Los nombres NUNCA se cortan. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE`
+  del item (no hay estado "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que
+  falta). Lo que cambia de sitio se anima con View Transitions (`lib/viewTransition.ts`: mismo `view-transition-name` en la
+  ficha de «Utilizado recientemente» y en la fila de lo que falta, así viaja); el buscador y la `TabBar` llevan nombre propio para
+  quedar por encima durante la transición.
   No hay precios, ofertas, stock ni checkout: la API no los tiene y no se inventan.
-- Diseño ("la pizarra de la cocina"): Tailwind 4 + shadcn/ui. Tokens (colores OKLCH con contraste AA comprobado, radios,
-  fuentes, sombras, animaciones) SOLO en `src/index.css`; los componentes usan clases (`bg-primary`, `text-title`,
-  `text-section`, `text-muted-foreground`…), nunca colores sueltos. UN solo tema, siempre oscuro: `index.html` lleva
-  `<html data-theme="dark">` fijo (así se aplican las clases `dark:` de shadcn) y no hay selector de tema.
-  Cada tiza tiene un significado fijo: blanca = contenido; amarilla (`title`, utilidad `chalk-title`) = títulos;
-  azul (`section`, utilidad `section-title` con subrayado de tiza) = secciones y etiquetas; verde (`primary`) = lo que se
-  toca (botones, el "+" de añadir); roja (`destructive`) = borrar/errores; fichas teja (`need`) = lo que falta y azul pizarra (`stock`) = lo que se puede añadir; salvia
-  (`muted-foreground`) = lo secundario. Fuentes: Cabin Sketch SOLO en títulos (`font-chalk`) y Atkinson Hyperlegible Next
-  para todo lo demás (escala 13/15/17/20/28/44 px; pesos 400/600/700). Filtro SVG `#chalk` (definido una vez en
-  `index.html`, utilidad `chalk`) para iconos y rayas; polvo de tiza en el fondo del `body`.
-  Radios: paneles y campos 10px, paneles que suben 20px, botones en píldora (`rounded-full`). Sombra (`shadow-float`)
-  solo en lo que flota. Listas con filetes (`divide-y`) mejor que tarjetas; todo alineado a la izquierda.
-  CERO emojis en la interfaz: los `icon`/`emoji` que manda la API no se pintan. Cada producto lleva un DIBUJO de tiza
-  (`components/ProductDrawing` sueltos, o dentro de una `ProductTile`): SVG en `public/dibujos`, todos con el mismo estilo (trazo de tiza
-  blanca de 2,6 px, sin rellenos, filtro de tiza dentro de cada SVG), generados por `frontend/scripts/dibujos/generar.py`
-  (envases a partir de plantillas: botella, bote, lata, bolsa, brick…). Qué dibujo toca lo decide `products/drawings.ts`
-  por palabras del nombre (reglas de lo concreto a lo general, plurales en español; sirve para lo escrito a mano); si no
-  encaja, el de su sección; si no, una bolsa. Producto nuevo en el catálogo = regla nueva (y dibujo si hace falta): el
-  test `drawings.test.ts` exige dibujo propio para todo el catálogo. Recetas: sus ingredientes principales dibujados
-  (`recipes/RecipeArt`, lista en `drawings.ts`).
-  Movimiento: solo el que responde a una acción (las fichas que viajan o se recolocan, el contador que salta
+- Diseño ("la despensa", opción A: filas): Tailwind 4 + shadcn/ui. Tokens (colores OKLCH con contraste AA comprobado,
+  radios, fuentes, sombras, animaciones) SOLO en `src/index.css`; los componentes usan clases (`bg-primary`, `bg-muted`,
+  `bg-highlight`, `text-muted-foreground`…), nunca colores sueltos. UN solo tema, claro (sin `data-theme`: las clases
+  `dark:` de shadcn no se aplican) y sin selector de tema. Paleta: blanco de fondo; tinta `#1d1b1c` = contenido y contorno
+  de los dibujos; aceituna `#4a5a26` (`primary`) = lo que se toca (botones, "+", el círculo, lo seleccionado; su tono claro
+  `secondary` para "Apuntado" y la pestaña activa); limón `#f2d23c` (`highlight`) = lo que cuenta y el "Deshacer" de los
+  avisos; garbanzo `#efeae2` (`muted`) = campos, fondo de cada dibujo, bloques suaves; tomate `#c8372d` (`destructive`) =
+  borrar/errores; gris cálido (`muted-foreground`) = lo secundario. Los avisos (sonner) van en tinta con letra blanca.
+  Una sola fuente: Atkinson Hyperlegible Next (escala 13/15/17/20/28/44 px; pesos 400/600/700 y 800 solo para títulos
+  y "Faltan N"). Títulos de sección en negrita pequeña con su número en gris, sin mayúsculas ni subrayados.
+  Radios: paneles, campos y dibujos 10px, paneles que suben 20px, botones en píldora (`rounded-full`). Sombra
+  (`shadow-float`) solo en lo que flota. Listas con filetes (`divide-y`) mejor que tarjetas; todo alineado a la izquierda.
+  Logo (`public/favicon.svg`, de ahí salen los iconos PWA): círculo limón con la marca de "ya lo tengo" sobre aceituna.
+  CERO emojis en la interfaz: los `icon`/`emoji` que manda la API no se pintan. Cada producto lleva un DIBUJO a color
+  (`components/ProductDrawing`: el dibujo sobre un cuadrado garbanzo, con la cantidad en una insignia de tinta): SVG en
+  `public/dibujos`, todos con el mismo estilo de ilustración PINTADA, no de pegatina ni de icono (sin contorno negro: borde
+  fino del mismo tono más oscuro; degradado de luz desde arriba a la izquierda, radial en lo redondo y lineal en lo plano;
+  grano de papel muy suave y sombra de apoyo debajo; texturas recortadas dentro de su forma con `inside()`: agujeros del
+  queso, grasa, picado…), generados por `frontend/scripts/dibujos/generar.py` (envases a partir de plantillas: botella, bote,
+  lata, bolsa, brick…). Qué dibujo toca lo decide `products/drawings.ts` por palabras del nombre (reglas de lo concreto a
+  lo general, plurales en español; sirve para lo escrito a mano); si no encaja, el de su sección; si no, una bolsa
+  (también el dibujo de una lista: `LIST_DRAWING_URL`). Producto nuevo en el catálogo = regla nueva (y dibujo si hace
+  falta): el test `drawings.test.ts` exige dibujo propio para todo el catálogo. Recetas: sus ingredientes principales
+  dibujados (`recipes/RecipeArt`, lista en `drawings.ts`).
+  Movimiento: solo el que responde a una acción (los productos que viajan o se recolocan, el contador que salta
   con `animate-bump`, números con `animate-pop-in`, paneles que se abren) y UNA demostración en la entrada
   (`components/ListDemo`). Nada de animaciones de entrada por sección ni en bucle. Las de CSS las anula el bloque
   `prefers-reduced-motion` de index.css; las de JS comprueban `prefersReducedMotion()`.

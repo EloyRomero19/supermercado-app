@@ -53,7 +53,7 @@ export function PrivacyPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 py-5 leading-relaxed">
-      <h2 className="section-title">{title}</h2>
+      <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </section>
   )

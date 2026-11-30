@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Link2, Plus, ShoppingBasket } from 'lucide-react'
+import { Check, ChevronDown, Link2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getMyLists } from '@/api/lists'
@@ -13,14 +13,16 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { LIST_DRAWING_URL } from '@/products/drawings'
 import { JoinListDialog } from './JoinListDialog'
 import { NewListDialog } from './NewListDialog'
 
 type Props = { current: { id: string; name: string } }
 
 /**
- * Botón "Mis listas" (arriba a la izquierda): despliega tus listas para cambiar a otra, crear una
- * nueva o unirse con un enlace. Así la pantalla principal muestra una sola lista sin perder las demás.
+ * El nombre de la lista con «▾» (arriba a la izquierda): despliega tus listas para cambiar a otra,
+ * crear una nueva o unirse con un enlace. Así la pantalla principal muestra una sola lista sin
+ * perder las demás. ListPage lo mete en el <h1>: el nombre de la lista es el título de la página.
  */
 export function ListSwitcher({ current }: Props) {
   const navigate = useNavigate()
@@ -46,13 +48,14 @@ export function ListSwitcher({ current }: Props) {
     <>
       {/* modal={false}: si no, al pasar del menú a un modal Radix puede dejar la página sin clics */}
       <DropdownMenu modal={false} onOpenChange={(open) => open && load()}>
-        <DropdownMenuTrigger className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-border pr-3 pl-4 font-semibold outline-none transition-colors duration-150 hover:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/60 data-[state=open]:bg-foreground/5">
-          Mis listas
-          <ChevronDown className="chalk size-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+        <DropdownMenuTrigger className="-ml-1 flex h-11 min-w-0 items-center gap-1 rounded-full px-2 text-lg font-extrabold outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/60 data-[state=open]:bg-accent">
+          <span className="truncate">{current.name}</span>
+          <span className="sr-only">, ver mis listas</span>
+          <ChevronDown className="size-4 shrink-0" strokeWidth={2.75} aria-hidden="true" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="start" sideOffset={6} className="w-[min(22rem,calc(100vw-2rem))] p-1.5">
-          <DropdownMenuLabel className="chalk-title px-3 pt-1.5 pb-1.5 text-xl">Mis listas</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-3 pt-1.5 pb-1 text-sm font-bold text-muted-foreground">Mis listas</DropdownMenuLabel>
           {lists === null && !failed && (
             <div className="flex flex-col gap-1.5 p-1" aria-label="Cargando tus listas">
               <Skeleton className="h-12" />
@@ -68,12 +71,12 @@ export function ListSwitcher({ current }: Props) {
                   onSelect={() => list.id !== current.id && navigate(`/listas/${list.id}`)}
                   className={cn('min-h-14 gap-3 px-3 py-2', list.id === current.id && 'bg-secondary')}
                 >
-                  <ShoppingBasket className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+                  <img src={LIST_DRAWING_URL} alt="" className="size-9 shrink-0 rounded-lg bg-muted p-1" aria-hidden="true" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate font-semibold">{list.name}</span>
                     <span className="truncate text-sm text-muted-foreground">{listStatus(list)}</span>
                   </span>
-                  {list.id === current.id && <Check className="size-5 shrink-0 text-primary" strokeWidth={2.5} aria-label="Lista actual" />}
+                  {list.id === current.id && <Check className="size-5 shrink-0 text-primary" strokeWidth={3} aria-label="Lista actual" />}
                 </DropdownMenuItem>
               ))}
             </div>

@@ -51,7 +51,7 @@ class ProductControllerTests {
 
 	@Test
 	void namesStartingWithTheQueryComeFirst() throws Exception {
-		assertThat(search("pan")).startsWith("Pan de barra", "Pan de molde");
+		assertThat(search("pan")).startsWith("Pan de barra", "Pan de centeno", "Pan de hamburguesa", "Pan de molde");
 	}
 
 	@Test
@@ -119,8 +119,9 @@ class ProductControllerTests {
 
 		mvc.perform(get("/api/categories/" + ids.get(0) + "/products").header(HttpHeaders.AUTHORIZATION, bearer))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.length()").value(12))
-			.andExpect(jsonPath("$[0].name").value("Atún fresco")) // alfabético, sin tener en cuenta la tilde
+			.andExpect(jsonPath("$.length()").value(18)) // 12 de V2 y 6 de V11
+			.andExpect(jsonPath("$[0].name").value("Almejas")) // alfabético
+			.andExpect(jsonPath("$[1].name").value("Atún fresco")) // sin tener en cuenta la tilde
 			.andExpect(jsonPath("$[*].categoryName").value(everyItem(is("Pescadería"))))
 			.andExpect(jsonPath("$[0].icon").isNotEmpty());
 		mvc.perform(get("/api/categories/999/products").header(HttpHeaders.AUTHORIZATION, bearer))

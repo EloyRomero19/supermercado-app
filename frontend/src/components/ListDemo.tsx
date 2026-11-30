@@ -1,25 +1,32 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { prefersReducedMotion } from '@/lib/viewTransition'
-import { productDrawing } from '@/products/drawings'
+import { ProductDrawing } from './ProductDrawing'
 
 const DEMO_ITEMS = [
-  { name: 'Pan de barra', category: 'Panadería y bollería' },
-  { name: 'Tomate', category: 'Frutas y verduras' },
-  { name: 'Leche entera', category: 'Lácteos y huevos' },
+  { name: 'Pan de barra', category: 'Panadería y bollería', note: null },
+  { name: 'Tomate', category: 'Frutas y verduras', note: 'Maduros, para ensalada' },
+  { name: 'Leche entera', category: 'Lácteos y huevos', note: null },
 ]
 
 /** Cuándo se coge el primero tras abrir la página: lo justo para que se vea la lista quieta. */
 const TAKE_MS = 1400
-/** Lo que tarda la ficha en irse (igual que la transición de CSS de abajo). */
+/** Lo que se ve el círculo marcado antes de que la fila se vaya. */
+const MARKED_MS = 350
+/** Lo que tarda la fila en irse (igual que la transición de CSS de abajo). */
 const LEAVE_MS = 220
 
-type Phase = 'shown' | 'leaving' | 'gone'
+type Phase = 'shown' | 'marked' | 'leaving' | 'gone'
+const NEXT: Record<Exclude<Phase, 'gone'>, [Phase, number]> = {
+  shown: ['marked', TAKE_MS],
+  marked: ['leaving', MARKED_MS],
+  leaving: ['gone', LEAVE_MS],
+}
 
 /**
- * Demostración de cómo funciona la app, en la pantalla de entrada: tres fichas de lo que falta y,
- * una sola vez, alguien coge el pan y su ficha desaparece. Explica la idea sin texto de más a quien
- * llega nuevo. Decorativa (aria-hidden): el texto de al lado ya lo cuenta.
+ * Demostración de cómo funciona la app, en la pantalla de entrada: tres filas de lo que falta y,
+ * una sola vez, alguien toca el círculo del pan y la fila se va. Explica la idea sin texto de más a
+ * quien llega nuevo. Decorativa (aria-hidden): el texto de al lado ya lo cuenta.
  * Con "reducir movimiento" se ve directamente el resultado.
  */
 export function ListDemo({ className }: { className?: string }) {
@@ -27,28 +34,44 @@ export function ListDemo({ className }: { className?: string }) {
 
   useEffect(() => {
     if (phase === 'gone') return
-    const timer = window.setTimeout(() => setPhase(phase === 'shown' ? 'leaving' : 'gone'), phase === 'shown' ? TAKE_MS : LEAVE_MS)
+    const [next, delay] = NEXT[phase]
+    const timer = window.setTimeout(() => setPhase(next), delay)
     return () => window.clearTimeout(timer)
   }, [phase])
 
   const items = phase === 'gone' ? DEMO_ITEMS.slice(1) : DEMO_ITEMS
 
   return (
-    <div className={cn('rounded-2xl border-2 border-border p-4', className)} aria-hidden="true">
-      <p className="chalk-title mb-3 text-3xl tabular-nums">Faltan {phase === 'gone' ? 2 : 3}</p>
-      <ul className="grid grid-cols-3 gap-1.5">
-        {items.map((item, index) => (
-          <li
-            key={item.name}
-            className={cn(
-              'flex aspect-square flex-col items-center justify-center gap-1 rounded-lg bg-need px-1.5 text-center transition-[opacity,transform] duration-200',
-              index === 0 && phase === 'leaving' && 'scale-75 opacity-0',
-            )}
-          >
-            <img src={productDrawing(item.name, item.category)} alt="" draggable={false} className="size-[52%]" />
-            <span className="line-clamp-2 text-sm leading-tight font-semibold">{item.name}</span>
-          </li>
-        ))}
+    <div className={cn('rounded-2xl border px-4 pt-3 pb-1', className)} aria-hidden="true">
+      <div className="flex items-baseline justify-between">
+        <p className="text-lg font-extrabold tabular-nums">Faltan {phase === 'gone' ? 2 : 3}</p>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="size-2 rounded-full bg-success" />
+          En directo
+        </span>
+      </div>
+      <ul className="divide-y">
+        {items.map((item, index) => {
+          const first = index === 0 && phase !== 'gone'
+          return (
+            <li
+              key={item.name}
+              className={cn('flex items-center gap-3 py-2 transition-[opacity,transform] duration-200', first && phase === 'leaving' && '-translate-x-4 opacity-0')}
+            >
+              <span
+                className={cn(
+                  'size-6 shrink-0 rounded-full border-2 border-input transition-colors duration-150',
+                  first && phase !== 'shown' && 'border-primary bg-primary',
+                )}
+              />
+              <ProductDrawing name={item.name} categoryName={item.category} size="sm" />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-semibold">{item.name}</span>
+                {item.note && <span className="text-sm text-muted-foreground">{item.note}</span>}
+              </span>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

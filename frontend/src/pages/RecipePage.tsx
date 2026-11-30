@@ -109,7 +109,7 @@ export function RecipePage() {
       )
       setListItems((current) => current && { ...current, items: [...current.items.filter((i) => !saved.some((s) => s.id === i.id)), ...saved] })
       rememberLastList(target.id)
-      toast.success(`${saved.length} ${saved.length === 1 ? 'ingrediente añadido' : 'ingredientes añadidos'} a «${target.name}»`, {
+      toast.success(`${saved.length} ${saved.length === 1 ? 'ingrediente apuntado' : 'ingredientes apuntados'} en «${target.name}»`, {
         action: {
           label: 'Deshacer',
           onClick: async () => {
@@ -172,7 +172,7 @@ export function RecipePage() {
           {lists.length === 0 ? (
             <EmptyState
               icon={<ListPlus />}
-              title="Crea una lista para añadir los ingredientes"
+              title="Crea una lista para apuntar los ingredientes"
               description="Así podrás apuntar de una vez todo lo que necesitas para este plato."
               action={
                 <Button asChild>
@@ -181,10 +181,10 @@ export function RecipePage() {
               }
             />
           ) : (
-            <section aria-labelledby="ingredients-title" className="-mx-4 border-y bg-card sm:mx-0 sm:rounded-xl sm:border">
+            <section aria-labelledby="ingredients-title" className="-mx-4 border-y sm:mx-0 sm:rounded-xl sm:border">
               <div className="flex flex-col gap-3 border-b px-4 py-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 id="ingredients-title" className="section-title text-base">
+                  <h2 id="ingredients-title" className="font-bold">
                     Ingredientes
                   </h2>
                   {split && (
@@ -202,7 +202,7 @@ export function RecipePage() {
                   const selected = !inList && !skipped.has(ingredient.productId)
                   return (
                     <li key={ingredient.productId}>
-                      <label className={cn('flex min-h-[4.5rem] items-center gap-3 px-4 py-2', !inList && 'cursor-pointer transition-colors duration-150 hover:bg-muted/60')}>
+                      <label className={cn('flex min-h-[4.5rem] items-center gap-3 px-4 py-2', !inList && 'cursor-pointer transition-colors duration-150 hover:bg-accent')}>
                         {split === null ? (
                           <Skeleton className="size-5 shrink-0" />
                         ) : inList ? (
@@ -212,7 +212,7 @@ export function RecipePage() {
                             type="checkbox"
                             checked={selected}
                             onChange={() => toggleSkipped(ingredient.productId)}
-                            aria-label={`Añadir ${ingredient.name}`}
+                            aria-label={`Apuntar ${ingredient.name}`}
                             className="size-6 shrink-0 cursor-pointer rounded-sm accent-primary"
                           />
                         )}
@@ -240,10 +240,10 @@ export function RecipePage() {
                     addMissing()
                   }}
                 >
-                  <SubmitButton submitting={adding} submittingLabel="Añadiendo…" className="w-full" disabled={toAdd.length === 0}>
+                  <SubmitButton submitting={adding} submittingLabel="Apuntando…" className="w-full" disabled={toAdd.length === 0}>
                     {toAdd.length === 0
-                      ? 'Marca lo que quieras añadir'
-                      : `Añadir ${toAdd.length} ${toAdd.length === 1 ? 'ingrediente' : 'ingredientes'} a «${target.name}»`}
+                      ? 'Marca lo que quieras apuntar'
+                      : `Apuntar ${toAdd.length} ${toAdd.length === 1 ? 'ingrediente' : 'ingredientes'} en «${target.name}»`}
                   </SubmitButton>
                 </form>
               )}
@@ -258,7 +258,7 @@ export function RecipePage() {
           )}
 
           <section aria-labelledby="steps-title" className="px-0 py-1">
-            <h2 id="steps-title" className="section-title mb-3 text-base">
+            <h2 id="steps-title" className="mb-2 font-bold">
               Preparación
             </h2>
             {/* Los pasos sí son una secuencia: van numerados */}

@@ -1,14 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Una cesta de la compra dibujada con tiza sobre la pizarra, con la raya verde de "tachado" -->
-  <filter id="t" x="-10%" y="-10%" width="120%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="w"/>
-    <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <rect width="512" height="512" rx="112" fill="#26302c"/>
-  <g filter="url(#t)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M100 222 H412 L374 404 H138Z" stroke="#f1efe7" stroke-width="30"/>
-    <path d="M178 222 L238 110 M334 222 L274 110" stroke="#f1efe7" stroke-width="30"/>
-    <path d="M198 268 L208 360 M256 268 V360 M314 268 L304 360" stroke="#f1efe7" stroke-width="22" opacity=".7"/>
-    <path d="M86 316 C190 296 300 330 428 300" stroke="#a6d99a" stroke-width="28"/>
-  </g>
+  <!-- Logo: un círculo limón con la marca de "ya lo tengo" sobre aceituna (colores de index.css) -->
+  <rect width="512" height="512" rx="112" fill="#4a5a26"/>
+  <circle cx="256" cy="256" r="156" fill="#f2d23c"/>
+  <path d="M180 262 L234 316 L336 200" fill="none" stroke="#4a5a26" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

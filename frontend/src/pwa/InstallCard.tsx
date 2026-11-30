@@ -14,7 +14,7 @@ export function InstallCard() {
     <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
       <SquarePlus className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <h2 className="section-title">Acceso directo</h2>
+        <h2 className="font-semibold">Acceso directo</h2>
         {install ? (
           <p className="text-sm text-muted-foreground">Añádela a la pantalla de inicio y ábrela con un toque.</p>
         ) : (

@@ -106,7 +106,7 @@ function ListsImpact() {
 
   return (
     <Card className="gap-4 px-4 py-5">
-      <h2 className="section-title">Qué pasará con tus listas</h2>
+      <h2 className="text-sm font-bold">Qué pasará con tus listas</h2>
 
       {!lists && !failed && (
         <div className="flex flex-col gap-3" aria-label="Cargando tus listas">

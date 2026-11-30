@@ -128,7 +128,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("chalk-title text-2xl leading-none", className)}
+      className={cn("text-lg leading-tight font-bold", className)}
       {...props}
     />
   )

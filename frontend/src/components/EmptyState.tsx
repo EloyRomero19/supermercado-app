@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, description, action, className }: Prop
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-        <h2 className="chalk-title text-2xl">{title}</h2>
+        <h2 className="text-lg font-bold">{title}</h2>
         {description && <p className="max-w-prose text-muted-foreground">{description}</p>}
         {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
       </div>

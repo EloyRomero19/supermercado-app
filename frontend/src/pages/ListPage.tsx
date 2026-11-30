@@ -1,4 +1,4 @@
-import { LogOut, QrCode, SearchX, Share2, Trash2 } from 'lucide-react'
+import { LogOut, QrCode, SearchX, Share2, Trash2, UserPlus } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -9,6 +9,7 @@ import { deleteList, getList, regenerateInviteCode, removeMember, renameList } f
 import type { Item, ListDetail, Member, RecentItem } from '@/api/types'
 import { useAuth } from '@/auth/useAuth'
 import { AppSkeleton } from '@/components/AppSkeleton'
+import { BrandMark } from '@/components/BrandMark'
 import { BottomSheet } from '@/components/BottomSheet'
 import { EmptyState } from '@/components/EmptyState'
 import { ProductSearch } from '@/components/ProductSearch'
@@ -171,8 +172,8 @@ function ListPage({ listId }: { listId: string }) {
     }
   }
 
-  // Igual que si llegara por tiempo real: actualiza la lista y "Otras veces" a la vez.
-  // Con transición: la ficha viaja desde "Otras veces" (o aparece) en la rejilla de lo que falta.
+  // Igual que si llegara por tiempo real: actualiza la lista y "Utilizado recientemente" a la vez.
+  // Con transición: la ficha viaja desde "Utilizado recientemente" (o aparece) en la rejilla de lo que falta.
   const applySaved = (item: Item) =>
     withViewTransition(() =>
       setState((prev) => {
@@ -306,33 +307,32 @@ function ListPage({ listId }: { listId: string }) {
   return (
     <>
       <header className="mx-auto w-full max-w-4xl px-4 pt-safe lg:px-8">
-        <div>
-          <div className="flex h-16 items-center justify-between gap-3">
+        {/* Arriba: el logo, la lista (su nombre abre «Mis listas») y Compartir */}
+        <div className="flex h-16 items-center gap-2.5">
+          <BrandMark className="size-9 lg:hidden" />
+          <h1 className="flex min-w-0">
             <ListSwitcher current={list} />
-            <button
-              type="button"
-              onClick={() => setShareOpen(true)}
-              className="flex h-11 items-center gap-2 rounded-full border-2 border-border pr-4 pl-3.5 font-semibold outline-none transition-colors duration-150 hover:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/60"
-            >
-              <QrCode className="chalk size-5" strokeWidth={1.75} aria-hidden="true" />
-              Compartir
-            </button>
-          </div>
-
-          <div className="mt-4 flex items-end justify-between gap-4">
-            <h1 className="chalk-title min-w-0 text-4xl break-words">{list.name}</h1>
-            <MemberStack members={list.members} onClick={() => setShareOpen(true)} />
-          </div>
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <p className="font-semibold tabular-nums">{items.length === 0 ? 'No falta nada' : `Falta${items.length === 1 ? '' : 'n'} ${items.length}`}</p>
-            <LiveStatus status={connection} remoteUpdate={remoteUpdate > 0} />
-          </div>
+          </h1>
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="ml-auto flex h-11 shrink-0 items-center gap-2 rounded-full px-3 font-semibold outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          >
+            <UserPlus className="size-5" strokeWidth={2} aria-hidden="true" />
+            Compartir
+          </button>
         </div>
+
+        <div className="mt-3 flex items-baseline justify-between gap-3">
+          <MissingCount count={items.length} />
+          <LiveStatus status={connection} remoteUpdate={remoteUpdate > 0} />
+        </div>
+        <MemberStack members={list.members} onClick={() => setShareOpen(true)} />
       </header>
 
       {/* Primero lo que falta (para eso se abre la app); después, para añadir más: lo de otras
           veces y, al final del todo, las secciones. pb-28: hueco para el buscador fijo de abajo. */}
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-9 px-4 pt-4 pb-28 lg:px-8">
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 pt-5 pb-28 lg:px-8">
         <section aria-label="Lo que falta">
           <ItemList items={items} onTake={take} onQuantity={changeQuantity} onNote={editNote} />
         </section>
@@ -419,22 +419,41 @@ function ListPage({ listId }: { listId: string }) {
   )
 }
 
-/** Hasta tres iniciales de los miembros, solapadas, y "+N" si hay más. Abre "Compartir". */
+/**
+ * "Faltan 7": lo primero que se lee. Da un pequeño salto cuando cambia por una acción (no al
+ * entrar). El salto se calcula al pintar, comparando con el último número visto: es la forma que
+ * recomienda React de reaccionar a un cambio de props sin un efecto.
+ */
+function MissingCount({ count }: { count: number }) {
+  const [seen, setSeen] = useState(count)
+  const [bumps, setBumps] = useState(0)
+  if (seen !== count) {
+    setSeen(count)
+    setBumps((n) => n + 1)
+  }
+  return (
+    <p key={bumps} className={cn('text-2xl font-extrabold tracking-tight tabular-nums', bumps > 0 && 'animate-bump')}>
+      {count === 0 ? 'No falta nada' : `Falta${count === 1 ? '' : 'n'} ${count}`}
+    </p>
+  )
+}
+
+/** Las iniciales de los miembros, en fila y solapadas, y "+N" si hay más de cinco. Abre "Compartir". */
 function MemberStack({ members, onClick }: { members: Member[]; onClick: () => void }) {
-  const shown = members.slice(0, 3)
+  const shown = members.slice(0, 5)
   const extra = members.length - shown.length
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={`Miembros de la lista: ${members.length}. Ver y compartir`}
-      className="flex shrink-0 items-center rounded-full p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+      className="-ml-1 mt-1.5 flex items-center rounded-full p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
     >
       {shown.map((member, index) => (
-        <UserAvatar key={member.userId} name={member.displayName} className={cn('size-10 ring-[3px] ring-background', index > 0 && '-ml-2.5')} />
+        <UserAvatar key={member.userId} name={member.displayName} className={cn('size-7 text-xs ring-2 ring-background', index > 0 && '-ml-1.5')} />
       ))}
       {extra > 0 && (
-        <span className="-ml-2.5 grid size-10 place-items-center rounded-full bg-muted text-sm font-bold ring-[3px] ring-background tabular-nums">+{extra}</span>
+        <span className="-ml-1.5 grid size-7 place-items-center rounded-full bg-muted text-xs font-bold ring-2 ring-background tabular-nums">+{extra}</span>
       )}
     </button>
   )
@@ -476,7 +495,7 @@ function LiveStatus({ status, remoteUpdate }: { status: ConnectionStatus; remote
   return (
     <span role="status" className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
       <span className={cn('size-2 rounded-full', live ? 'bg-success' : status === 'reconnecting' ? 'bg-warning' : 'bg-muted-foreground/40')} aria-hidden="true" />
-      {remoteUpdate && live ? <span className="font-semibold text-title">Cambiado por otra persona</span> : LIVE_STATUS_TEXT[status]}
+      {remoteUpdate && live ? <span className="font-semibold text-foreground">Cambiado por otra persona</span> : LIVE_STATUS_TEXT[status]}
     </span>
   )
 }

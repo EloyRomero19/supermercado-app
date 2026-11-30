@@ -1,7 +1,7 @@
 import { Plus, Search, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { Item, Product } from '@/api/types'
-import { ProductTile } from '@/components/ProductTile'
+import { CatalogRow } from '@/components/CatalogRow'
 import { Skeleton } from '@/components/ui/skeleton'
 import { normalize } from '@/products/drawings'
 import { useProductSearch } from '@/products/useProductSearch'
@@ -13,16 +13,16 @@ type Props = {
   pendingCustom: (name: string) => Item | undefined
   onAdd: (product: Product) => void
   onTake: (item: Item) => void
-  /** Añadir lo escrito tal cual, aunque no esté en el catálogo */
+  /** Apuntar lo escrito tal cual, aunque no esté en el catálogo */
   onAddCustom: (name: string) => void
 }
 
 /**
  * Buscador fijo abajo, a mano del pulgar (encima de la barra de pestañas). Al escribir, los
- * resultados suben en fichas como las de la lista: teja si ya está (un toque lo quita), azul si no
- * (un toque lo añade). Solo salen los productos cuyo nombre empieza por lo escrito; lo escrito tal
- * cual es UNA FICHA MÁS al final (con su dibujo, adivinado por las palabras), que no sale si
- * coincide exactamente con un producto. Si nada empieza así, solo se ve esa ficha.
+ * resultados suben en filas: con «+» si se puede apuntar (un toque lo añade) o «Apuntado» si ya
+ * está (un toque lo quita). Solo salen los productos cuyo nombre empieza por lo escrito; lo escrito
+ * tal cual es UNA FILA MÁS al final (con su dibujo, adivinado por las palabras), que no sale si
+ * coincide exactamente con un producto. Si nada empieza así, solo se ve esa fila.
  * Tras elegir, el campo se vacía.
  */
 export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCustom }: Props) {
@@ -80,10 +80,10 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
   }
 
   const pendingText = showCustom ? pendingCustom(text) : undefined
-  const customTile = showCustom && (
-    <ProductTile
+  const customRow = showCustom && (
+    <CatalogRow
       key="custom"
-      tone={pendingText ? 'need' : 'stock'}
+      pending={pendingText !== undefined}
       // Si ya está apuntado, con el nombre guardado (no como se ha tecleado ahora)
       name={pendingText?.name ?? text}
       categoryName={pendingText?.categoryName ?? null}
@@ -108,30 +108,35 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
               {search.status === 'error' && <p className="pb-3 text-sm text-destructive">{search.error}</p>}
 
               {search.status === 'loading' && shown.length === 0 ? (
-                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6" aria-hidden="true">
+                <div className="flex flex-col gap-3 py-2" aria-hidden="true">
                   {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="aspect-square rounded-lg" />
+                    <div key={i} className="flex items-center gap-3">
+                      <Skeleton className="size-11 rounded-lg" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </div>
                   ))}
                 </div>
               ) : (
                 <>
-                  {showCustom && shown.length === 0 && <p className="pb-2 text-sm text-muted-foreground">No está en el catálogo: se apunta tal cual.</p>}
-                  <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+                  <p className="pb-1 text-sm text-muted-foreground">
+                    {shown.length === 0 ? 'No está en el catálogo: se apunta tal cual.' : `Empiezan por «${text}»`}
+                  </p>
+                  <ul className="divide-y">
                     {shown.map((product) => {
                       const pending = pendingOf(product.id)
                       return (
-                        <ProductTile
+                        <CatalogRow
                           key={product.id}
-                          tone={pending ? 'need' : 'stock'}
+                          pending={pending !== undefined}
                           name={product.name}
                           categoryName={product.categoryName}
                           quantity={pending?.quantity}
-                          label={pending ? `${product.name} ya está en la lista. Toca para quitarlo` : `Añadir ${product.name} a la lista`}
+                          label={pending ? `${product.name} ya está en la lista. Toca para quitarlo` : `Apuntar ${product.name}`}
                           onClick={() => pick(product)}
                         />
                       )
                     })}
-                    {customTile}
+                    {customRow}
                   </ul>
                 </>
               )}
@@ -155,11 +160,11 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
               <label htmlFor={inputId} className="sr-only">
                 ¿Qué falta?
               </label>
-              <Search className="chalk pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
                 id={inputId}
                 type="search"
-                placeholder="¿Qué falta?"
+                placeholder="Apuntar: leche, pan…"
                 autoComplete="off"
                 enterKeyHint="done"
                 maxLength={120}
@@ -168,7 +173,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
                 aria-expanded={open}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Escape' && done()}
-                className="h-12 w-full rounded-full border-2 border-input bg-background pr-11 pl-12 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-title [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-lg border border-input bg-muted pr-11 pl-12 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-background [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
@@ -184,7 +189,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
             <button
               type="submit"
               disabled={!text}
-              aria-label={text ? `Añadir «${text}»` : 'Añadir (escribe primero qué falta)'}
+              aria-label={text ? `Apuntar «${text}»` : 'Apuntar (escribe primero qué falta)'}
               className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-[background-color,transform] duration-150 hover:bg-primary-hover active:scale-95 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:opacity-40"
             >
               <Plus className="size-6" strokeWidth={2.75} aria-hidden="true" />

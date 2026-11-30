@@ -14,7 +14,7 @@ const SPOTS = [
  */
 export function RecipeArt({ name, className }: { name: string; className?: string }) {
   return (
-    <span className={cn('relative block overflow-hidden rounded-lg border-2 border-border', className)} aria-hidden="true">
+    <span className={cn('relative block overflow-hidden rounded-lg bg-muted', className)} aria-hidden="true">
       {/* La composición va en un cuadrado centrado: así sirve igual en una ficha cuadrada que apaisada */}
       <span className="absolute inset-y-0 left-1/2 aspect-square h-full -translate-x-1/2">
         {recipeDrawings(name).map((src, index) => (

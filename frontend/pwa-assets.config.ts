@@ -2,14 +2,15 @@ import { createAppleSplashScreens, defineConfig, minimal2023Preset } from '@vite
 
 // Genera los iconos y las pantallas de inicio de la PWA a partir de public/favicon.svg:
 //   npm run generate-pwa-assets
-// El color es el de la pizarra (index.css): la app tiene un único tema, siempre oscuro.
-const BRAND = '#26302c'
+// Colores de index.css: el aceituna del logo y el blanco del fondo de la app (un único tema, claro).
+const BRAND = '#4a5a26'
+const BACKGROUND = '#ffffff'
 
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {
     ...minimal2023Preset,
-    // Fondo pizarra (no blanco) en los iconos que llevan margen: el "maskable" de Android, que el
+    // Fondo aceituna (el del logo) en los iconos que llevan margen: el "maskable" de Android, que el
     // sistema recorta en círculo o cuadrado, y el de iOS
     maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: BRAND } },
     apple: { ...minimal2023Preset.apple, resizeOptions: { background: BRAND } },
@@ -18,7 +19,7 @@ export default defineConfig({
     appleSplashScreens: createAppleSplashScreens(
       {
         padding: 0.35,
-        resizeOptions: { background: BRAND, fit: 'contain' },
+        resizeOptions: { background: BACKGROUND, fit: 'contain' },
         linkMediaOptions: { log: true, addMediaScreen: true, xhtml: false },
         png: { compressionLevel: 9, quality: 70 },
       },
