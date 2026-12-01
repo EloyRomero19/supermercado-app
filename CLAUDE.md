@@ -101,11 +101,10 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   que sale. "+" o Enter: la coincidencia exacta, si no la primera fila que se ve.
   Lo que falta va en FILAS agrupadas por sección (`items/groupBySection`, en el orden de los pasillos de `sortItems`; sin
   sección = «Otros»): toda la fila (círculo, dibujo, nombre, nota) = "ya lo tengo", lo QUITA (optimista, con "Deshacer"; al pulsar
-  se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota en la HOJA QUE SUBE
-  (`items/ItemSheet` sobre `components/BottomSheet`): la cantidad se guarda en cada toque y la nota al cerrar, se cierre
-  como se cierre. `BottomSheet` (también «Compartir»): se cierra arrastrando hacia abajo desde el asa o la cabecera,
-  sube por encima del teclado del iPhone (`visualViewport`), `pb-safe`, centrado sobre el contenido en escritorio y el
-  foco va al panel (no al primer botón). Sin botón de quitar: se quita tocando la fila. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
+  se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota en un MODAL CENTRADO
+  (`items/ItemDialog`, fundido corto; centrado en `visualViewport` para que el teclado del iPhone no tape la nota y, en
+  escritorio, sobre el contenido). Sin botón de quitar: se quita tocando la fila. `BottomSheet` («Compartir»): se cierra
+  arrastrando hacia abajo, sube por encima del teclado del iPhone, `pb-safe`, centrado sobre el contenido en escritorio. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
   «+» aceituna, o «Apuntado» si ya está (un toque lo quita). «Utilizado recientemente» = rejilla de fichas cuadradas (4 por fila en el móvil, 8 en escritorio: dibujo, nombre y «+» en la esquina), solo las 8 más recientes y el resto con «Ver todas» (ahí se elige, no se lee; y así no obliga a bajar). Los nombres NUNCA se cortan. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE`
   del item (no hay estado "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que
   falta). Animaciones de la lista con FLIP (`lib/layoutAnimation.ts`, solo `transform`/`opacity`, sin View Transitions):

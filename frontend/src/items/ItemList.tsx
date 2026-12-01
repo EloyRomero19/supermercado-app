@@ -5,7 +5,7 @@ import { ProductDrawing } from '@/components/ProductDrawing'
 import { prefersReducedMotion } from '@/lib/layoutAnimation'
 import { cn } from '@/lib/utils'
 import { groupBySection } from './groupBySection'
-import { ItemSheet } from './ItemSheet'
+import { ItemDialog } from './ItemDialog'
 
 type Props = {
   /** Solo lo pendiente, ya ordenado (por sección del súper y luego alfabético) */
@@ -31,17 +31,17 @@ function hintSeen(): boolean {
  * arriba abajo, de una pasada. Cada fila tiene dos partes que se tocan:
  * - la fila (círculo, dibujo, nombre): "ya lo tengo", el producto sale de la lista (con «Deshacer»).
  *   Es lo que se hace en el súper, así que es lo más grande y fácil de acertar;
- * - «···», a la derecha: abre la cantidad y la nota en la hoja que sube desde abajo
- *   (items/ItemSheet). Solo ahí, para no abrirla sin querer.
+ * - «···», a la derecha: abre la cantidad y la nota en un modal en el centro
+ *   (items/ItemDialog). Solo ahí, para no abrirlo sin querer.
  * Sin carrito ni tachado: la lista es SOLO lo que falta.
  */
 export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
-  // El producto abierto en la hoja. Se guarda el id (no el objeto): si otro miembro lo cambia en
-  // tiempo real, la hoja enseña la versión actual, y si lo quita, la hoja se cierra
+  // El producto abierto en el modal. Se guarda el id (no el objeto): si otro miembro lo cambia en
+  // tiempo real, el modal enseña la versión actual, y si lo quita, el modal se cierra
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = items.find((item) => item.id === editingId) ?? null
   if (editingId !== null && !editing) setEditingId(null)
-  // El último abierto: la hoja lo sigue enseñando mientras baja al cerrarse
+  // El último abierto: el modal lo sigue enseñando mientras se desvanece al cerrarse
   const [shown, setShown] = useState<Item | null>(null)
   if (editing && editing !== shown) setShown(editing)
   // Cada apertura cuenta: la nota empieza de cero aunque se vuelva a abrir el mismo producto
@@ -95,7 +95,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
       </div>
 
       {shown && (
-        <ItemSheet
+        <ItemDialog
           key={`${shown.id}:${opens}`}
           item={shown}
           open={editing !== null}
