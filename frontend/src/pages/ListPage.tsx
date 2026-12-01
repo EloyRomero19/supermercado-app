@@ -27,6 +27,7 @@ import { inviteUrl, shareInvite } from '@/lists/invite'
 import { rememberLastList } from '@/lists/lastList'
 import { applyListEvent } from '@/lists/listEvents'
 import { ListSwitcher } from '@/lists/ListSwitcher'
+import { initialPeak, loadPeak, nextPeak, savePeak } from '@/lists/shoppingProgress'
 import { useListEvents, type ConnectionStatus } from '@/lists/useListEvents'
 import { cn } from '@/lib/utils'
 import { withViewTransition } from '@/lib/viewTransition'
@@ -85,6 +86,8 @@ function ListPage({ listId }: { listId: string }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [shareOpen, setShareOpen] = useState(false)
   const [remoteUpdate, setRemoteUpdate] = useState(0)
+  // Veces que se ha pulsado "Deshacer" tras quitar algo: la barra de lo que falta lo necesita saber
+  const [undos, setUndos] = useState(0)
 
   // Mientras salimos o borramos la lista nosotros mismos, ignoramos los eventos: si no, se vería
   // un instante "ya no eres miembro" antes de volver a "Mis listas"
@@ -214,7 +217,13 @@ function ListPage({ listId }: { listId: string }) {
         ...(item.note ? { note: item.note } : {}),
       }
       toast(`«${item.name}» quitado de la lista`, {
-        action: { label: 'Deshacer', onClick: () => run(async () => applySaved(await addItem(list.id, again))) },
+        action: {
+          label: 'Deshacer',
+          onClick: () => {
+            setUndos((n) => n + 1)
+            run(async () => applySaved(await addItem(list.id, again)))
+          },
+        },
       })
     })
 
@@ -327,6 +336,7 @@ function ListPage({ listId }: { listId: string }) {
           <MissingCount count={items.length} />
           <LiveStatus status={connection} remoteUpdate={remoteUpdate > 0} />
         </div>
+        <ShoppingProgress listId={list.id} count={items.length} undos={undos} />
         <MemberStack members={list.members} onClick={() => setShareOpen(true)} />
       </header>
 
@@ -435,6 +445,51 @@ function MissingCount({ count }: { count: number }) {
     <p key={bumps} className={cn('text-2xl font-extrabold tracking-tight tabular-nums', bumps > 0 && 'animate-bump')}>
       {count === 0 ? 'No falta nada' : `Falta${count === 1 ? '' : 'n'} ${count}`}
     </p>
+  )
+}
+
+/**
+ * La barra de lo que falta: se acorta según quitas cosas y crece si apuntas más ("Ya tienes 3 de 8"
+ * dice el hueco que queda). Al quitar lo último baja hasta cero y, al acabar ese movimiento, se
+ * quita. El total de la tanda, en `lists/shoppingProgress`. Como en MissingCount, el cambio se
+ * calcula al pintar comparando con la última cantidad vista.
+ * Al abrir la lista no se anima: la barra ya sale en su sitio; solo se mueve por un cambio.
+ */
+function ShoppingProgress({ listId, count, undos }: { listId: string; count: number; undos: number }) {
+  const [peak, setPeak] = useState(() => initialPeak(loadPeak(listId), count))
+  const [seen, setSeen] = useState(count)
+  // La lista se vació y la barra ya llegó a cero: fuera
+  const [emptied, setEmptied] = useState(false)
+  // Se ha pulsado "Deshacer": el próximo cambio de cantidad es lo que vuelve, no una tanda nueva
+  const [seenUndos, setSeenUndos] = useState(undos)
+  const [resuming, setResuming] = useState(false)
+  if (seenUndos !== undos) {
+    setSeenUndos(undos)
+    setResuming(true)
+  }
+  if (seen !== count) {
+    setSeen(count)
+    setPeak(nextPeak(peak, seen, count, resuming))
+    setResuming(false)
+    setEmptied(false)
+  }
+  useEffect(() => savePeak(listId, peak), [listId, peak])
+
+  if (peak === 0 || emptied) return null
+  const done = peak - count
+  return (
+    <div className="mt-3">
+      <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+          style={{ width: `${(count / peak) * 100}%` }}
+          onTransitionEnd={() => count === 0 && setEmptied(true)}
+        />
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+        Ya tienes {done} de {peak}
+      </p>
+    </div>
   )
 }
 

@@ -90,7 +90,8 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   `POST /api/lists/{id}/items/bulk` (una transacción: todo o nada; "Deshacer" borra los nuevos y devuelve a su cantidad
   los que el backend sumó a uno ya pendiente). Nuevas recetas = nueva migración. Pantalla de lista (`pages/ListPage`): arriba el logo, el nombre de la
   lista con «▾» (`lists/ListSwitcher`) y «Compartir» (QR, miembros, renombrar, salir/borrar); debajo "Faltan N" (salta con
-  `animate-bump` al cambiar), "En directo" y las iniciales de los miembros. Después: lo que falta (`items/ItemList`), «Otras
+  `animate-bump` al cambiar), "En directo", la barra de lo que falta (aceituna, se acorta hasta cero y se quita; «Ya tienes 3 de 8»; el total es el máximo de la lista desde
+  que se vació por última vez, guardado por lista en `localStorage`: `lists/shoppingProgress`) y las iniciales de los miembros. Después: lo que falta (`items/ItemList`), «Otras
   veces» (`items/RecentItems`) y, al final, las secciones (`products/SectionLinks`, cada una abre `pages/CategoryPage` en
   `/listas/:listId/seccion/:categoryId`: todos sus productos de la A a la Z, en filas). Buscador FIJO abajo, encima de la
   barra de pestañas (`components/ProductSearch`: resultados en filas que suben). SOLO se enseñan los productos cuyo nombre
