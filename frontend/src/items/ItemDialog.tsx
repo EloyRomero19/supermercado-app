@@ -68,6 +68,7 @@ export function ItemDialog({ item, onClose, onQuantity, onNote, onRemove }: Prop
         {/* Centra el panel en lo visible; deja pasar los toques al fondo (tocar fuera cierra) */}
         <div className="pointer-events-none fixed inset-x-0 z-50 grid place-items-center p-4" style={{ top: area.top, height: area.height }}>
           <DialogPrimitive.Content
+            data-item-dialog
             className={cn(
               'pointer-events-auto relative flex max-h-full w-full max-w-sm flex-col overflow-y-auto overscroll-contain rounded-2xl bg-card shadow-float outline-none',
               !morphs && 'animate-in fade-in-0 zoom-in-95 duration-200 ease-out',

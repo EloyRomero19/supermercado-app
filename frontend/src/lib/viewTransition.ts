@@ -15,7 +15,8 @@ export function withViewTransition(update: () => void) {
     update()
     return
   }
-  document.startViewTransition(() => flushSync(update))
+  // Si otra transición la corta, "ready" falla: es lo esperado, no un error
+  document.startViewTransition(() => flushSync(update)).ready.catch(() => {})
 }
 
 /** ¿Hay View Transitions y se pueden usar (sin "reducir movimiento")? */

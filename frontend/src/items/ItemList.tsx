@@ -5,7 +5,7 @@ import { ProductDrawing } from '@/components/ProductDrawing'
 import { tileTransitionName } from '@/lib/viewTransition'
 import { groupBySection } from './groupBySection'
 import { ItemDialog } from './ItemDialog'
-import { morphClose, morphOpen } from './itemMorph'
+import { morphClose, morphOpen, morphRemove } from './itemMorph'
 
 type Props = {
   /** Solo lo pendiente, ya ordenado (por sección del súper y luego alfabético) */
@@ -94,9 +94,8 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
           onClose={() => morphClose(editing.id, () => setEditingId(null))}
           onQuantity={onQuantity}
           onNote={onNote}
-          // Sin cerrar antes: al salir de la lista el modal se cierra solo, dentro de la misma
-          // animación con la que se va la fila
-          onRemove={take}
+          // El modal vuelve a su fila y luego, ya a la vista, la fila sale de la lista
+          onRemove={(item) => morphRemove(item.id, () => setEditingId(null), () => take(item))}
         />
       )}
     </>
@@ -111,7 +110,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
 function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onEdit: () => void }) {
   const described = `${item.name}${item.quantity > 1 ? `, ${item.quantity} unidades` : ''}${item.note ? `, ${item.note}` : ''}`
   return (
-    <li data-item-row={item.id} className="flex items-center" style={{ viewTransitionName: tileTransitionName(item.productId, item.name) } as CSSProperties}>
+    <li data-item-row={item.id} className="vt-tile flex items-center" style={{ viewTransitionName: tileTransitionName(item.productId, item.name) } as CSSProperties}>
       {/* data-morph: las piezas que viajan al modal al tocar «···» (items/itemMorph.ts) */}
       <button
         type="button"

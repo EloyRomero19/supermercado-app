@@ -102,13 +102,15 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   Lo que falta va en FILAS agrupadas por sección (`items/groupBySection`, en el orden de los pasillos de `sortItems`; sin
   sección = «Otros»): toda la fila (círculo, dibujo, nombre, nota) = "ya lo tengo", lo QUITA (optimista, con "Deshacer"; al pulsar
   se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota, en un modal CENTRADO que nace de su fila
-  (`items/ItemDialog` + `items/itemMorph`: View Transitions con tipos `item-open`/`item-close`; la fila crece hasta ser el
-  panel, dibujo y nombre vuelan, el resto sube; CSS en index.css). Se centra en `visualViewport` para que el teclado del
+  (`items/ItemDialog` + `items/itemMorph`: View Transitions con tipos `item-open`/`item-close`/`item-remove`; la fila crece
+  hasta ser el panel, dibujo y nombre vuelan, el resto sube; «Quitar» = el modal vuelve a su fila y, posada, la fila se va; CSS en
+  index.css). Si se toca algo mientras se anima, la animación en curso se corta y el cambio nuevo va sin animar. Se centra en `visualViewport` para que el teclado del
   iPhone no tape la nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
   «+» aceituna, o «Apuntado» si ya está (un toque lo quita). «Utilizado recientemente» = rejilla de fichas cuadradas (4 por fila en el móvil, 8 en escritorio: dibujo, nombre y «+» en la esquina), solo las 8 más recientes y el resto con «Ver todas» (ahí se elige, no se lee; y así no obliga a bajar). Los nombres NUNCA se cortan. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE`
   del item (no hay estado "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que
   falta). Lo que cambia de sitio se anima con View Transitions (`lib/viewTransition.ts`: mismo `view-transition-name` en la
-  ficha de «Utilizado recientemente» y en la fila de lo que falta, así viaja); el buscador y la `TabBar` llevan nombre propio para
+  ficha de «Utilizado recientemente» y en la fila de lo que falta, así viaja; clase `vt-tile` para que las fotos de fila
+  y ficha, de formas distintas, no se estiren al viajar); el buscador y la `TabBar` llevan nombre propio para
   quedar por encima durante la transición.
   No hay precios, ofertas, stock ni checkout: la API no los tiene y no se inventan.
 - Diseño ("la despensa", opción A: filas): Tailwind 4 + shadcn/ui. Tokens (colores OKLCH con contraste AA comprobado,

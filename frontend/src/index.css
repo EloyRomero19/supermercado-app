@@ -168,6 +168,28 @@
   animation-timing-function: var(--ease-out);
 }
 
+/* Un producto que viaja entre su fila de lo que falta y su ficha de «Utilizado recientemente»
+   (clase vt-tile). Fila (ancha y baja) y ficha (casi cuadrada) no tienen la misma forma, y el
+   navegador estira cada foto al ancho de la caja que se mueve: el dibujo salía enorme. Así cada foto
+   se ve a su tamaño, pegada arriba a la izquierda, y solo cambia la caja. */
+.vt-tile {
+  view-transition-class: tile;
+}
+
+/* Lo que no cabe en la caja (el nombre de la fila al encogerse en ficha) no asoma por fuera */
+::view-transition-image-pair(*.tile) {
+  overflow: clip;
+  border-radius: var(--radius);
+}
+
+::view-transition-old(*.tile),
+::view-transition-new(*.tile) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
 /* Un producto de la lista se abre en un modal que NACE DE SU FILA (items/itemMorph.ts):
    1. la fila se levanta (le sale sombra, se redondea) y crece hasta ser el panel, con un muelle suave;
    2. el dibujo vuela hasta arriba del modal dando un saltito, como al coger algo de la balda, y el
@@ -176,22 +198,24 @@
       aparte al abrir (tipo item-open); al cerrar va dentro del panel.
    Al cerrar (tipo item-close), al revés y sin rebote: el contenido del panel se va enseguida, la
    tarjeta vacía se encoge hasta su fila mientras el velo se aclara al mismo ritmo, y al posarse
-   pierde la sombra y aparece la fila. El z-index pone cada pieza encima de la anterior. */
+   pierde la sombra y aparece la fila. «Quitar de la lista» desde el modal = ese mismo cierre y, ya
+   posada, la fila sale de la lista. Cortas a propósito (≤ 0,4 s): se abre y se cierra mucho.
+   El z-index pone cada pieza encima de la anterior. */
 ::view-transition-group(item-overlay) {
   z-index: 1;
 }
 
 ::view-transition-new(item-overlay) {
-  animation: 320ms ease-out both item-fade-in;
+  animation: 260ms ease-out both item-fade-in;
 }
 
 ::view-transition-old(item-overlay) {
-  animation: 420ms ease-in-out both item-fade-out;
+  animation: 320ms ease-in-out both item-fade-out;
 }
 
 ::view-transition-group(item-sheet) {
   z-index: 2;
-  animation-duration: 520ms;
+  animation-duration: 400ms;
   animation-timing-function: var(--ease-spring);
 }
 
@@ -202,16 +226,16 @@
   border-radius: calc(var(--radius) + 10px);
   background: var(--card);
   box-shadow: var(--shadow-float);
-  animation: item-lift 520ms var(--ease-out) both;
+  animation: item-lift 400ms var(--ease-out) both;
 }
 
 /* Dentro de la tarjeta que crece: la fila se funde enseguida y el modal aparece detrás */
 ::view-transition-old(item-sheet) {
-  animation: 160ms ease-out both item-fade-out;
+  animation: 120ms ease-out both item-fade-out;
 }
 
 ::view-transition-new(item-sheet) {
-  animation: 260ms 90ms ease-out both item-fade-in;
+  animation: 200ms 60ms ease-out both item-fade-in;
 }
 
 :root:active-view-transition-type(item-open) [data-item-body] {
@@ -223,42 +247,42 @@
 }
 
 ::view-transition-new(item-body) {
-  animation: 320ms 230ms var(--ease-out) both item-rise-in;
+  animation: 240ms 160ms var(--ease-out) both item-rise-in;
 }
 
 ::view-transition-group(item-drawing),
 ::view-transition-group(item-name) {
   z-index: 4;
-  animation-duration: 560ms;
+  animation-duration: 440ms;
   animation-timing-function: var(--ease-spring);
 }
 
 ::view-transition-image-pair(item-drawing) {
-  animation: item-hop 560ms var(--ease-out);
+  animation: item-hop 440ms var(--ease-out);
 }
 
 /* Cerrar: un poco más corto, con una curva que frena al llegar (sin pasarse de la fila) */
 :root:active-view-transition-type(item-close)::view-transition-group(item-sheet),
 :root:active-view-transition-type(item-close)::view-transition-group(item-drawing),
 :root:active-view-transition-type(item-close)::view-transition-group(item-name) {
-  animation-duration: 420ms;
+  animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root:active-view-transition-type(item-close)::view-transition-image-pair(item-sheet) {
-  animation: item-land 420ms ease-in both;
+  animation: item-land 320ms ease-in both;
 }
 
 :root:active-view-transition-type(item-close)::view-transition-old(item-sheet) {
-  animation: 110ms ease-out both item-fade-out;
+  animation: 90ms ease-out both item-fade-out;
 }
 
 :root:active-view-transition-type(item-close)::view-transition-new(item-sheet) {
-  animation: 160ms 260ms ease-out both item-fade-in;
+  animation: 120ms 200ms ease-out both item-fade-in;
 }
 
 :root:active-view-transition-type(item-close)::view-transition-image-pair(item-drawing) {
-  animation-duration: 420ms;
+  animation-duration: 320ms;
 }
 
 /* Sin sombra y con las esquinas de una fila: así se ve en la lista */

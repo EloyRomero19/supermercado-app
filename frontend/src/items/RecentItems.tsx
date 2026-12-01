@@ -50,7 +50,7 @@ export function RecentItems({ recent, items, onAdd }: Props) {
       </div>
       <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-8">
         {visible.map((r) => (
-          <li key={recentKey(r.productId, r.name)} className="min-w-0" style={{ viewTransitionName: tileTransitionName(r.productId, r.name) } as CSSProperties}>
+          <li key={recentKey(r.productId, r.name)} className="vt-tile min-w-0" style={{ viewTransitionName: tileTransitionName(r.productId, r.name) } as CSSProperties}>
             <button
               type="button"
               aria-label={`Apuntar ${r.name}`}
