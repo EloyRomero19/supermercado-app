@@ -22,6 +22,8 @@ export function prefersReducedMotion(): boolean {
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const FLIP_ID = 'flip'
+/** Más que esto no se desliza: un salto largo (la lista encoge mucho de golpe) se ve caótico */
+const MAX_SLIDE = 96
 
 type Piece = { el: HTMLElement; rect: DOMRect }
 
@@ -82,11 +84,23 @@ export function animateLayout(update: () => void, { highlight = false, flown }: 
       // Si se mueve otra vez, el deslizamiento nuevo sale de donde se veía y llega a su sitio real
       for (const a of el.getAnimations()) if (a.id === FLIP_ID) a.cancel()
       const rect = el.getBoundingClientRect()
-      const dx = old.rect.left - rect.left
-      const dy = old.rect.top - rect.top
-      const move = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-        duration: 320,
-        delay: 40,
+      let dx = old.rect.left - rect.left
+      let dy = old.rect.top - rect.top
+      // Si viene de lejos, solo hace el último tramo y aparece con un fundido
+      const distance = Math.hypot(dx, dy)
+      const far = distance > MAX_SLIDE
+      if (far) {
+        dx = (dx * MAX_SLIDE) / distance
+        dy = (dy * MAX_SLIDE) / distance
+      }
+      const from: Keyframe = { transform: `translate(${dx}px, ${dy}px)` }
+      const to: Keyframe = { transform: 'none' }
+      if (far) {
+        from.opacity = 0.3
+        to.opacity = 1
+      }
+      const move = el.animate([from, to], {
+        duration: 260,
         easing: EASE_OUT,
         fill: 'backwards',
       })
@@ -94,10 +108,11 @@ export function animateLayout(update: () => void, { highlight = false, flown }: 
     } else if (key.startsWith('row:')) {
       enterRow(el, highlight)
     } else {
-      // Lo demás que llega (una ficha, un título de sección…), un poco después de que se haga sitio
-      el.animate([{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'none' }], {
+      // Lo demás que llega (una ficha, un título de sección…), un poco después de que se haga sitio.
+      // «No falta nada», cuando ya ha llegado al contador el dibujo de lo último que se quitó
+      el.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], {
         duration: 220,
-        delay: 180,
+        delay: key === 'empty' ? 380 : 120,
         easing: EASE_OUT,
         fill: 'backwards',
       })
@@ -109,7 +124,7 @@ export function animateLayout(update: () => void, { highlight = false, flown }: 
     const copy = ghost(piece)
     if (key === `row:${flown}`) copy.querySelector<HTMLElement>('[data-drawing]')?.style.setProperty('visibility', 'hidden')
     const out = copy.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: key.startsWith('tile:') ? 'scale(0.9)' : 'none' }], {
-      duration: key.startsWith('row:') ? 180 : 160,
+      duration: 100,
       easing: 'ease-out',
       fill: 'forwards',
     })
@@ -181,7 +196,7 @@ export function flyToCounter(rowKey: string): Promise<void> | null {
   const tx = target.left + Math.min(target.width, 60) / 2
   const ty = Math.max(target.top + target.height / 2, 12)
   const cx = (fx + tx) / 2
-  const cy = Math.min(fy, ty) - 40
+  const cy = Math.min(fy, ty) - 32
   const frames: Keyframe[] = []
   const steps = 16
   for (let i = 0; i <= steps; i++) {
@@ -194,7 +209,7 @@ export function flyToCounter(rowKey: string): Promise<void> | null {
       opacity: t > 0.75 ? 1 - (t - 0.75) / 0.25 : 1,
     })
   }
-  const flight = img.animate(frames, { duration: 460, easing: 'linear', fill: 'forwards' })
+  const flight = img.animate(frames, { duration: 380, easing: 'linear', fill: 'forwards' })
   return flight.finished.then(
     () => img.remove(),
     () => img.remove(),

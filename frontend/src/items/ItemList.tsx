@@ -127,8 +127,9 @@ function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onE
       return
     }
     setChecked(true)
-    // El tiempo justo para ver la marca dibujarse antes de que la fila se vaya
-    setTimeout(onTake, 180)
+    // El tiempo justo para ver la marca dibujarse antes de que la fila se vaya: corto, para poder
+    // quitar varias seguidas sin esperar
+    setTimeout(onTake, 120)
   }
   return (
     <li data-flip={`row:${item.id}`} className="relative isolate flex items-center">
@@ -149,7 +150,7 @@ function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onE
               viewBox="0 0 24 24"
               aria-hidden="true"
               className={cn(
-                'size-4 fill-none stroke-primary-foreground stroke-3 [stroke-dasharray:20] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke-dashoffset] delay-50 duration-150 ease-out',
+                'size-4 fill-none stroke-primary-foreground stroke-3 [stroke-dasharray:20] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke-dashoffset] duration-100 ease-out',
                 checked ? '[stroke-dashoffset:0]' : '[stroke-dashoffset:20]',
               )}
             >

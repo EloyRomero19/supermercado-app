@@ -109,9 +109,11 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   falta). Animaciones de la lista con FLIP (`lib/layoutAnimation.ts`, solo `transform`/`opacity`, sin View Transitions):
   `animateLayout(update, {highlight})` envuelve el cambio de estado (también los eventos SSE, que suelen llegar antes que
   la respuesta) y desliza lo que cambia de sitio (`data-flip="clave"`, sin anidar). APUNTAR: la fila aparece en su
-  sección, el dibujo da un saltito y una franja de limón se apaga; la ficha se va. QUITAR: el círculo se marca (180 ms),
+  sección, el dibujo da un saltito y una franja de limón se apaga; la ficha se va. QUITAR: el círculo se marca (120 ms),
   el dibujo vuela a «Faltan N» (`flyToCounter`, `data-counter`) y el número y la barra cambian al llegar (`flying` en
-  ListPage); las filas de debajo suben. Probado fluido con la CPU ×4 (build de producción).
+  ListPage); las filas de debajo suben. Lo que viene de lejos solo desliza el último tramo (`MAX_SLIDE`) con un fundido.
+  Lista vacía: «No falta nada» aparece cuando llega el último dibujo y la barra se va con `animateLayout` (sin saltos).
+  Probado fluido con la CPU ×4 (build de producción).
   No hay precios, ofertas, stock ni checkout: la API no los tiene y no se inventan.
 - Diseño ("la despensa", opción A: filas): Tailwind 4 + shadcn/ui. Tokens (colores OKLCH con contraste AA comprobado,
   radios, fuentes, sombras, animaciones) SOLO en `src/index.css`; los componentes usan clases (`bg-primary`, `bg-muted`,

@@ -496,12 +496,13 @@ function ShoppingProgress({ listId, count, undos }: { listId: string; count: num
   if (peak === 0 || emptied) return null
   const done = peak - count
   return (
-    <div className="mt-3">
+    // data-flip: al quitarse (lista vacía) se desvanece y lo de debajo sube deslizándose, sin saltos
+    <div data-flip="progress" className="mt-3">
       <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div
-          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-primary transition-[width] duration-400 ease-out"
           style={{ width: `${(count / peak) * 100}%` }}
-          onTransitionEnd={() => count === 0 && setEmptied(true)}
+          onTransitionEnd={() => count === 0 && animateLayout(() => setEmptied(true))}
         />
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
@@ -520,6 +521,8 @@ function MemberStack({ members, onClick }: { members: Member[]; onClick: () => v
       type="button"
       onClick={onClick}
       aria-label={`Miembros de la lista: ${members.length}. Ver y compartir`}
+      // data-flip: sube deslizándose cuando la barra de encima se quita (lib/layoutAnimation)
+      data-flip="members"
       className="-ml-1 mt-1.5 flex items-center rounded-full p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
     >
       {shown.map((member, index) => (
