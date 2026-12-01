@@ -5,7 +5,7 @@ import { ProductDrawing } from '@/components/ProductDrawing'
 import { prefersReducedMotion } from '@/lib/layoutAnimation'
 import { cn } from '@/lib/utils'
 import { groupBySection } from './groupBySection'
-import { ItemDialog } from './ItemDialog'
+import { ItemSheet } from './ItemSheet'
 
 type Props = {
   /** Solo lo pendiente, ya ordenado (por sección del súper y luego alfabético) */
@@ -31,21 +31,20 @@ function hintSeen(): boolean {
  * arriba abajo, de una pasada. Cada fila tiene dos partes que se tocan:
  * - la fila (círculo, dibujo, nombre): "ya lo tengo", el producto sale de la lista (con «Deshacer»).
  *   Es lo que se hace en el súper, así que es lo más grande y fácil de acertar;
- * - «···», a la derecha: abre la cantidad y la nota en un modal (items/ItemDialog). Solo ahí,
- *   para no abrirlo sin querer.
+ * - «···», a la derecha: abre la cantidad y la nota en la hoja que sube desde abajo
+ *   (items/ItemSheet). Solo ahí, para no abrirla sin querer.
  * Sin carrito ni tachado: la lista es SOLO lo que falta.
  */
 export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
-  // Se guarda el id (no el objeto): si otro miembro lo cambia en tiempo real, el panel muestra
-  // siempre la versión actual, y si lo quita, el panel se cierra solo
+  // El producto abierto en la hoja. Se guarda el id (no el objeto): si otro miembro lo cambia en
+  // tiempo real, la hoja enseña la versión actual, y si lo quita, la hoja se cierra
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = items.find((item) => item.id === editingId) ?? null
-  // Si otro miembro quita el producto abierto, el modal se cierra
   if (editingId !== null && !editing) setEditingId(null)
-  // El último producto abierto: el modal lo sigue enseñando mientras se cierra (su fundido)
+  // El último abierto: la hoja lo sigue enseñando mientras baja al cerrarse
   const [shown, setShown] = useState<Item | null>(null)
   if (editing && editing !== shown) setShown(editing)
-  // Cada apertura cuenta: así el modal empieza de cero aunque se vuelva a abrir el mismo producto
+  // Cada apertura cuenta: la nota empieza de cero aunque se vuelva a abrir el mismo producto
   const [opens, setOpens] = useState(0)
   const edit = (item: Item) => {
     setOpens((n) => n + 1)
@@ -96,8 +95,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
       </div>
 
       {shown && (
-        <ItemDialog
-          // key: en cada apertura el formulario de la nota empieza de cero
+        <ItemSheet
           key={`${shown.id}:${opens}`}
           item={shown}
           open={editing !== null}
