@@ -1,9 +1,8 @@
 import { Plus } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import type { NewItem } from '@/api/items'
 import type { Item, RecentItem } from '@/api/types'
 import { recentKey } from '@/lists/listEvents'
-import { tileTransitionName } from '@/lib/viewTransition'
 import { productDrawing } from '@/products/drawings'
 
 /** Cuántas se ven de entrada (dos filas de cuatro en el móvil); el resto, con «Ver todas». */
@@ -21,7 +20,8 @@ type Props = {
  * (cuatro por fila en el móvil) con su dibujo, su nombre y un «+» en la esquina. Se ven las 8 más
  * recientes y el resto con «Ver todas»: así la sección ocupa siempre poco y no obliga a bajar.
  * Fichas y no filas: aquí se elige (se reconoce el dibujo sin leer), no se lee.
- * Un toque y vuelve a la lista: la ficha viaja hasta su fila (lib/viewTransition.ts).
+ * Un toque y vuelve a la lista: la ficha se va y aparece su fila con una franja de limón
+ * (lib/layoutAnimation; data-flip marca lo que se anima).
  */
 export function RecentItems({ recent, items, onAdd }: Props) {
   const [expanded, setExpanded] = useState(false)
@@ -33,7 +33,7 @@ export function RecentItems({ recent, items, onAdd }: Props) {
 
   return (
     <section aria-labelledby="recent-title">
-      <div className="mb-2 flex items-baseline justify-between gap-3">
+      <div data-flip="recent-head" className="mb-2 flex items-baseline justify-between gap-3">
         <h2 id="recent-title" className="text-sm font-bold">
           Utilizado recientemente
         </h2>
@@ -50,7 +50,7 @@ export function RecentItems({ recent, items, onAdd }: Props) {
       </div>
       <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-8">
         {visible.map((r) => (
-          <li key={recentKey(r.productId, r.name)} className="vt-tile min-w-0" style={{ viewTransitionName: tileTransitionName(r.productId, r.name) } as CSSProperties}>
+          <li key={recentKey(r.productId, r.name)} data-flip={`tile:${recentKey(r.productId, r.name)}`} className="min-w-0">
             <button
               type="button"
               aria-label={`Apuntar ${r.name}`}

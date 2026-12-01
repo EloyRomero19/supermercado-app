@@ -99,9 +99,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
       {/* Velo detrás de los resultados: tocar fuera los cierra */}
       {open && <button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 z-30 bg-overlay/60" onClick={done} />}
 
-      {/* view-transition-name: mientras las fichas viajan (lib/viewTransition.ts) se pintan en una capa
-          aparte; con nombre propio, el buscador sigue quedando por encima de ellas */}
-      <div className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)" style={{ viewTransitionName: 'search-bar' }}>
+      <div className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)">
         <div className="mx-auto w-full max-w-4xl rounded-t-2xl border-t bg-card shadow-float lg:mx-8 lg:w-auto xl:mx-auto">
           {open && (
             <div id={resultsId} className="max-h-[min(30rem,55dvh)] overflow-y-auto overscroll-contain px-4 pt-4 pb-1">

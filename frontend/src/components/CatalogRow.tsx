@@ -1,5 +1,4 @@
 import { Check, Plus } from 'lucide-react'
-import type { CSSProperties } from 'react'
 import { ProductDrawing } from './ProductDrawing'
 
 type Props = {
@@ -14,8 +13,6 @@ type Props = {
   note?: string | null
   quantity?: number
   busy?: boolean
-  /** Ver lib/viewTransition.ts: el producto "viaja" a su sitio en la lista al apuntarlo */
-  transitionName?: string
 }
 
 /**
@@ -23,9 +20,9 @@ type Props = {
  * «+» aceituna o «Apuntado» si ya está en la lista. Toda la fila es el botón: un toque apunta o,
  * si ya estaba, lo quita (como en la lista).
  */
-export function CatalogRow({ name, categoryName, pending, label, onClick, note, quantity, busy, transitionName }: Props) {
+export function CatalogRow({ name, categoryName, pending, label, onClick, note, quantity, busy }: Props) {
   return (
-    <li style={transitionName ? ({ viewTransitionName: transitionName } as CSSProperties) : undefined}>
+    <li>
       <button
         type="button"
         aria-label={label}

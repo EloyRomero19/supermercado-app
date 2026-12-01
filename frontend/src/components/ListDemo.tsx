@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { prefersReducedMotion } from '@/lib/viewTransition'
+import { prefersReducedMotion } from '@/lib/layoutAnimation'
 import { ProductDrawing } from './ProductDrawing'
 
 const DEMO_ITEMS = [

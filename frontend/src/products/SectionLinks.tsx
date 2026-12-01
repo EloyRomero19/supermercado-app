@@ -27,7 +27,8 @@ export function SectionLinks({ listId }: { listId: string }) {
   if (categories.length === 0) return null
 
   return (
-    <nav aria-labelledby="sections-title">
+    // data-flip: baja o sube deslizándose cuando la lista de encima cambia (lib/layoutAnimation)
+    <nav data-flip="sections" aria-labelledby="sections-title">
       <h2 id="sections-title" className="mb-1 text-sm font-bold">
         Secciones
       </h2>

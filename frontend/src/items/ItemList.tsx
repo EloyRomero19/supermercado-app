@@ -1,11 +1,11 @@
 import { Ellipsis, X } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import type { Item } from '@/api/types'
 import { ProductDrawing } from '@/components/ProductDrawing'
-import { tileTransitionName } from '@/lib/viewTransition'
+import { prefersReducedMotion } from '@/lib/layoutAnimation'
+import { cn } from '@/lib/utils'
 import { groupBySection } from './groupBySection'
 import { ItemDialog } from './ItemDialog'
-import { morphClose, morphOpen, morphRemove } from './itemMorph'
 
 type Props = {
   /** Solo lo pendiente, ya ordenado (por sección del súper y luego alfabético) */
@@ -31,8 +31,8 @@ function hintSeen(): boolean {
  * arriba abajo, de una pasada. Cada fila tiene dos partes que se tocan:
  * - la fila (círculo, dibujo, nombre): "ya lo tengo", el producto sale de la lista (con «Deshacer»).
  *   Es lo que se hace en el súper, así que es lo más grande y fácil de acertar;
- * - «···», a la derecha: abre la cantidad y la nota en un modal que nace de la fila
- *   (items/ItemDialog). Solo ahí, para no abrirlo sin querer.
+ * - «···», a la derecha: abre la cantidad y la nota en un modal (items/ItemDialog). Solo ahí,
+ *   para no abrirlo sin querer.
  * Sin carrito ni tachado: la lista es SOLO lo que falta.
  */
 export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
@@ -40,8 +40,17 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
   // siempre la versión actual, y si lo quita, el panel se cierra solo
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = items.find((item) => item.id === editingId) ?? null
-  // Si el producto abierto sale de la lista (desde el modal o porque otro lo quita), se cierra
+  // Si otro miembro quita el producto abierto, el modal se cierra
   if (editingId !== null && !editing) setEditingId(null)
+  // El último producto abierto: el modal lo sigue enseñando mientras se cierra (su fundido)
+  const [shown, setShown] = useState<Item | null>(null)
+  if (editing && editing !== shown) setShown(editing)
+  // Cada apertura cuenta: así el modal empieza de cero aunque se vuelva a abrir el mismo producto
+  const [opens, setOpens] = useState(0)
+  const edit = (item: Item) => {
+    setOpens((n) => n + 1)
+    setEditingId(item.id)
+  }
   const [showHint, setShowHint] = useState(() => !hintSeen())
 
   const hideHint = () => {
@@ -61,7 +70,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-lg bg-muted px-4 py-5 text-muted-foreground">
+      <p data-flip="empty" className="rounded-lg bg-muted px-4 py-5 text-muted-foreground">
         No falta nada. Escribe abajo lo que necesites, o tócalo en «Utilizado recientemente».
       </p>
     )
@@ -73,29 +82,28 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
       <div className="flex flex-col gap-5">
         {groupBySection(items).map((group) => (
           <section key={group.name} aria-label={`${group.name}: ${group.items.length}`}>
-            <h3 className="flex items-baseline gap-2 text-sm font-bold" aria-hidden="true">
+            <h3 data-flip={`section:${group.name}`} className="flex items-baseline gap-2 text-sm font-bold" aria-hidden="true">
               {group.name}
               <span className="font-normal text-muted-foreground tabular-nums">{group.items.length}</span>
             </h3>
             <ul className="divide-y">
               {group.items.map((item) => (
-                <ItemRow key={item.id} item={item} onTake={() => take(item)} onEdit={() => morphOpen(item.id, () => setEditingId(item.id))} />
+                <ItemRow key={item.id} item={item} onTake={() => take(item)} onEdit={() => edit(item)} />
               ))}
             </ul>
           </section>
         ))}
       </div>
 
-      {editing && (
+      {shown && (
         <ItemDialog
-          // key: al abrir otro producto, el formulario de la nota empieza de cero
-          key={editing.id}
-          item={editing}
-          onClose={() => morphClose(editing.id, () => setEditingId(null))}
+          // key: en cada apertura el formulario de la nota empieza de cero
+          key={`${shown.id}:${opens}`}
+          item={shown}
+          open={editing !== null}
+          onClose={() => setEditingId(null)}
           onQuantity={onQuantity}
           onNote={onNote}
-          // El modal vuelve a su fila y luego, ya a la vista, la fila sale de la lista
-          onRemove={(item) => morphRemove(item.id, () => setEditingId(null), () => take(item))}
         />
       )}
     </>
@@ -104,31 +112,57 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
 
 /**
  * Una fila de lo que falta. Toda la fila quita el producto: al pasar el ratón o al pulsar en
- * cualquier punto se marca el círculo, así se ve qué va a pasar. viewTransitionName: el mismo que su ficha en «Utilizado recientemente», así al
- * apuntarlo de ahí la ficha viaja hasta aquí, y al quitar uno las filas de debajo suben.
+ * cualquier punto se marca el círculo, así se ve qué va a pasar. Al tocarla, el círculo se rellena
+ * con su marca y, un instante después, la fila se va (su dibujo sube a «Faltan N»).
+ * data-flip / data-drawing: las piezas que anima lib/layoutAnimation; "isolate": la franja de
+ * limón de lo recién apuntado va detrás del contenido.
  */
 function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onEdit: () => void }) {
+  const [checked, setChecked] = useState(false)
   const described = `${item.name}${item.quantity > 1 ? `, ${item.quantity} unidades` : ''}${item.note ? `, ${item.note}` : ''}`
+  const take = () => {
+    if (checked) return
+    if (prefersReducedMotion()) {
+      onTake()
+      return
+    }
+    setChecked(true)
+    // El tiempo justo para ver la marca dibujarse antes de que la fila se vaya
+    setTimeout(onTake, 180)
+  }
   return (
-    <li data-item-row={item.id} className="vt-tile flex items-center" style={{ viewTransitionName: tileTransitionName(item.productId, item.name) } as CSSProperties}>
-      {/* data-morph: las piezas que viajan al modal al tocar «···» (items/itemMorph.ts) */}
+    <li data-flip={`row:${item.id}`} className="relative isolate flex items-center">
       <button
         type="button"
-        onClick={onTake}
+        onClick={take}
         aria-label={`Ya tengo ${described}: quitar de la lista`}
         className="group -ml-2.5 flex min-h-15 min-w-0 flex-1 items-center gap-1 rounded-lg py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         <span className="grid size-11 shrink-0 place-items-center">
-          <span className="size-6 rounded-full border-2 border-input transition-colors duration-150 group-hover:border-primary group-hover:bg-secondary group-active:border-primary group-active:bg-primary" />
+          <span
+            className={cn(
+              'grid size-6 place-items-center rounded-full border-2 border-input transition-colors duration-150 group-hover:border-primary group-hover:bg-secondary group-active:border-primary group-active:bg-primary',
+              checked && 'border-primary bg-primary group-hover:bg-primary',
+            )}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className={cn(
+                'size-4 fill-none stroke-primary-foreground stroke-3 [stroke-dasharray:20] [stroke-linecap:round] [stroke-linejoin:round] transition-[stroke-dashoffset] delay-50 duration-150 ease-out',
+                checked ? '[stroke-dashoffset:0]' : '[stroke-dashoffset:20]',
+              )}
+            >
+              <path d="M6 12.5l4 4 8-9" />
+            </svg>
+          </span>
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-3">
-          <span data-morph="drawing" className="shrink-0">
+          <span data-drawing className="shrink-0">
             <ProductDrawing name={item.name} categoryName={item.categoryName} quantity={item.quantity} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span data-morph="name" className="w-fit max-w-full font-semibold break-words">
-              {item.name}
-            </span>
+            <span className="font-semibold break-words">{item.name}</span>
             {item.note && <span className="text-sm break-words text-muted-foreground">{item.note}</span>}
           </span>
         </span>

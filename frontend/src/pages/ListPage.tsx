@@ -30,7 +30,7 @@ import { ListSwitcher } from '@/lists/ListSwitcher'
 import { initialPeak, loadPeak, nextPeak, savePeak } from '@/lists/shoppingProgress'
 import { useListEvents, type ConnectionStatus } from '@/lists/useListEvents'
 import { cn } from '@/lib/utils'
-import { withViewTransition } from '@/lib/viewTransition'
+import { animateLayout, flyToCounter } from '@/lib/layoutAnimation'
 import { SectionLinks } from '@/products/SectionLinks'
 
 type LoadState =
@@ -88,6 +88,8 @@ function ListPage({ listId }: { listId: string }) {
   const [remoteUpdate, setRemoteUpdate] = useState(0)
   // Veces que se ha pulsado "Deshacer" tras quitar algo: la barra de lo que falta lo necesita saber
   const [undos, setUndos] = useState(0)
+  // Dibujos volando hacia «Faltan N» (al quitar): se siguen contando hasta que llegan
+  const [flying, setFlying] = useState(0)
 
   // Mientras salimos o borramos la lista nosotros mismos, ignoramos los eventos: si no, se vería
   // un instante "ya no eres miembro" antes de volver a "Mis listas"
@@ -114,15 +116,21 @@ function ListPage({ listId }: { listId: string }) {
     return () => clearTimeout(timer)
   }, [remoteUpdate])
 
-  // Tiempo real: cada cambio de otro miembro llega como evento y se aplica sobre el estado actual
+  // Tiempo real: cada cambio de otro miembro llega como evento y se aplica sobre el estado actual.
+  // Animado como lo propio: lo que apunta otro entra con su franja de limón. Y hace falta para lo
+  // propio: el evento suele llegar ANTES que la respuesta a nuestra petición.
   const connection = useListEvents(listId, state.status === 'ready', {
     onEvent: (type, data) => {
       if (!ownActions.isRecent()) setRemoteUpdate((n) => n + 1)
-      setState((prev) => {
-        if (prev.status !== 'ready' || !user || leavingRef.current) return prev
-        const outcome = applyListEvent(prev, type, data, user.id)
-        return 'gone' in outcome ? { status: 'error', message: outcome.gone } : { status: 'ready', ...outcome.view }
-      })
+      animateLayout(
+        () =>
+          setState((prev) => {
+            if (prev.status !== 'ready' || !user || leavingRef.current) return prev
+            const outcome = applyListEvent(prev, type, data, user.id)
+            return 'gone' in outcome ? { status: 'error', message: outcome.gone } : { status: 'ready', ...outcome.view }
+          }),
+        { highlight: true },
+      )
     },
     onReconnected: () => {
       // Si la recarga falla (p. ej. la red vuelve a caerse justo ahora) se conserva lo que ya se
@@ -176,14 +184,17 @@ function ListPage({ listId }: { listId: string }) {
   }
 
   // Igual que si llegara por tiempo real: actualiza la lista y "Utilizado recientemente" a la vez.
-  // Con transición: la ficha viaja desde "Utilizado recientemente" (o aparece) en la rejilla de lo que falta.
+  // Animado (lib/layoutAnimation): la fila nueva aparece en su sección con una franja de limón que
+  // se apaga, su ficha se va de «Utilizado recientemente» y lo demás se desliza a su sitio.
   const applySaved = (item: Item) =>
-    withViewTransition(() =>
+    animateLayout(
+      () =>
       setState((prev) => {
         if (prev.status !== 'ready' || !user) return prev
         const outcome = applyListEvent(prev, 'item-saved', item, user.id)
         return 'view' in outcome ? { status: 'ready', ...outcome.view } : prev
       }),
+      { highlight: true },
     )
 
   const add = (newItem: NewItem) =>
@@ -199,10 +210,16 @@ function ListPage({ listId }: { listId: string }) {
    * Un toque en una ficha de lo que falta: ya lo tienes, fuera de la lista. Optimista: desaparece
    * al instante, sin esperar al servidor (en el súper la cobertura suele ser mala); si falla,
    * vuelve. Con "Deshacer" por si fue sin querer (se añade otra vez con su cantidad y su nota).
+   * Animado: su dibujo sube hasta «Faltan N», que cambia cuando llega, y las filas de debajo suben.
    */
   const take = (item: Item) =>
     run(async () => {
-      withViewTransition(() => dropItem(item.id))
+      const landed = flyToCounter(`row:${item.id}`)
+      if (landed) {
+        setFlying((n) => n + 1)
+        landed.finally(() => setFlying((n) => n - 1))
+      }
+      animateLayout(() => dropItem(item.id), { flown: item.id })
       try {
         await deleteItem(list.id, item.id)
       } catch (error) {
@@ -333,10 +350,10 @@ function ListPage({ listId }: { listId: string }) {
         </div>
 
         <div className="mt-3 flex items-baseline justify-between gap-3">
-          <MissingCount count={items.length} />
+          <MissingCount count={items.length + flying} />
           <LiveStatus status={connection} remoteUpdate={remoteUpdate > 0} />
         </div>
-        <ShoppingProgress listId={list.id} count={items.length} undos={undos} />
+        <ShoppingProgress listId={list.id} count={items.length + flying} undos={undos} />
         <MemberStack members={list.members} onClick={() => setShareOpen(true)} />
       </header>
 
@@ -442,7 +459,8 @@ function MissingCount({ count }: { count: number }) {
     setBumps((n) => n + 1)
   }
   return (
-    <p key={bumps} className={cn('text-2xl font-extrabold tracking-tight tabular-nums', bumps > 0 && 'animate-bump')}>
+    // data-counter: adonde vuela el dibujo de lo que se quita (lib/layoutAnimation)
+    <p key={bumps} data-counter className={cn('origin-left text-2xl font-extrabold tracking-tight tabular-nums', bumps > 0 && 'animate-bump')}>
       {count === 0 ? 'No falta nada' : `Falta${count === 1 ? '' : 'n'} ${count}`}
     </p>
   )

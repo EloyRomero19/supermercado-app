@@ -101,17 +101,17 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   que sale. "+" o Enter: la coincidencia exacta, si no la primera fila que se ve.
   Lo que falta va en FILAS agrupadas por sección (`items/groupBySection`, en el orden de los pasillos de `sortItems`; sin
   sección = «Otros»): toda la fila (círculo, dibujo, nombre, nota) = "ya lo tengo", lo QUITA (optimista, con "Deshacer"; al pulsar
-  se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota, en un modal CENTRADO que nace de su fila
-  (`items/ItemDialog` + `items/itemMorph`: View Transitions con tipos `item-open`/`item-close`/`item-remove`; la fila crece
-  hasta ser el panel, dibujo y nombre vuelan, el resto sube; «Quitar» = el modal vuelve a su fila y, posada, la fila se va; CSS en
-  index.css). Si se toca algo mientras se anima, la animación en curso se corta y el cambio nuevo va sin animar. Se centra en `visualViewport` para que el teclado del
-  iPhone no tape la nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
+  se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota, en un modal CENTRADO (`items/ItemDialog`, sin
+  animaciones propias: el fundido corto de los demás modales; sin botón de quitar: se quita tocando la fila). Se centra en
+  `visualViewport` para que el teclado del iPhone no tape la nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
   «+» aceituna, o «Apuntado» si ya está (un toque lo quita). «Utilizado recientemente» = rejilla de fichas cuadradas (4 por fila en el móvil, 8 en escritorio: dibujo, nombre y «+» en la esquina), solo las 8 más recientes y el resto con «Ver todas» (ahí se elige, no se lee; y así no obliga a bajar). Los nombres NUNCA se cortan. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE`
   del item (no hay estado "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que
-  falta). Lo que cambia de sitio se anima con View Transitions (`lib/viewTransition.ts`: mismo `view-transition-name` en la
-  ficha de «Utilizado recientemente» y en la fila de lo que falta, así viaja; clase `vt-tile` para que las fotos de fila
-  y ficha, de formas distintas, no se estiren al viajar); el buscador y la `TabBar` llevan nombre propio para
-  quedar por encima durante la transición.
+  falta). Animaciones de la lista con FLIP (`lib/layoutAnimation.ts`, solo `transform`/`opacity`, sin View Transitions):
+  `animateLayout(update, {highlight})` envuelve el cambio de estado (también los eventos SSE, que suelen llegar antes que
+  la respuesta) y desliza lo que cambia de sitio (`data-flip="clave"`, sin anidar). APUNTAR: la fila aparece en su
+  sección, el dibujo da un saltito y una franja de limón se apaga; la ficha se va. QUITAR: el círculo se marca (180 ms),
+  el dibujo vuela a «Faltan N» (`flyToCounter`, `data-counter`) y el número y la barra cambian al llegar (`flying` en
+  ListPage); las filas de debajo suben. Probado fluido con la CPU ×4 (build de producción).
   No hay precios, ofertas, stock ni checkout: la API no los tiene y no se inventan.
 - Diseño ("la despensa", opción A: filas): Tailwind 4 + shadcn/ui. Tokens (colores OKLCH con contraste AA comprobado,
   radios, fuentes, sombras, animaciones) SOLO en `src/index.css`; los componentes usan clases (`bg-primary`, `bg-muted`,
@@ -137,7 +137,7 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   (también el dibujo de una lista: `LIST_DRAWING_URL`). Producto nuevo en el catálogo = regla nueva (y dibujo si hace
   falta): el test `drawings.test.ts` exige dibujo propio para todo el catálogo. Recetas: sus ingredientes principales
   dibujados (`recipes/RecipeArt`, lista en `drawings.ts`).
-  Movimiento: solo el que responde a una acción (los productos que viajan o se recolocan, el modal que nace de su fila, el contador que salta
+  Movimiento: solo el que responde a una acción (los productos que viajan o se recolocan, el contador que salta
   con `animate-bump`, números con `animate-pop-in`, paneles que se abren) y UNA demostración en la entrada
   (`components/ListDemo`). Nada de animaciones de entrada por sección ni en bucle. Las de CSS las anula el bloque
   `prefers-reduced-motion` de index.css; las de JS comprueban `prefersReducedMotion()`.
