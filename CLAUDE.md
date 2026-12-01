@@ -149,6 +149,9 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   Componentes shadcn en `src/components/ui/` (generados por la CLI y retocados: botones en píldora, `bg-overlay`, `shadow-float`;
   tras `npx shadcn add`, revisar que importen `cn` de `@/lib/utils` y no instalen el paquete npm `cn`). Avisos con `toast` de
   sonner; confirmaciones con `useConfirm`.
+  Velos oscuros (modales, paneles, buscador abierto): llevan `data-overlay="opacidad"` y `lib/themeColor` oscurece a la vez
+  la barra de estado del móvil (`<meta name="theme-color">`, blanca) para que no quede una franja blanca arriba. Velo nuevo =
+  ponerle `data-overlay`.
   PWA: iconos y pantallas de inicio del iPhone (una por tamaño, sin variante clara/oscura) con `npm run generate-pwa-assets`
   (`pwa-assets.config.ts`); si cambian los nombres, actualizar los `<link rel="apple-touch-startup-image">` de `index.html`.
 - En desarrollo, Vite hace proxy de `/api` a `http://localhost:8080` (mismo origen, sin CORS).

@@ -54,7 +54,7 @@ export function ItemDialog({ item, open, onClose, onQuantity, onNote }: Props) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Overlay data-overlay="0.45" className="fixed inset-0 z-50 bg-overlay duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         {/* Centra el panel en lo visible; deja pasar los toques al fondo (tocar fuera cierra) */}
         <div className="pointer-events-none fixed inset-x-0 z-50 grid place-items-center p-4" style={{ top: area.top, height: area.height }}>
           <DialogPrimitive.Content
