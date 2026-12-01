@@ -11,11 +11,29 @@ export function prefersReducedMotion(): boolean {
  * Sin soporte (navegadores antiguos) o con "reducir movimiento", el cambio se aplica sin más.
  */
 export function withViewTransition(update: () => void) {
-  if (typeof document === 'undefined' || !document.startViewTransition || prefersReducedMotion()) {
+  if (!canAnimateTransitions()) {
     update()
     return
   }
   document.startViewTransition(() => flushSync(update))
+}
+
+/** ¿Hay View Transitions y se pueden usar (sin "reducir movimiento")? */
+export function canAnimateTransitions(): boolean {
+  return typeof document !== 'undefined' && !!document.startViewTransition && !prefersReducedMotion()
+}
+
+/**
+ * Como startViewTransition, pero con un "tipo" que el CSS puede leer con
+ * :active-view-transition-type(tipo) (para que abrir y cerrar se animen distinto). Los navegadores
+ * que aún no conocen los tipos solo aceptan la función: en ellos se anima igual, sin tipo.
+ */
+export function startTypedTransition(update: () => void | Promise<void>, type: string): ViewTransition {
+  try {
+    return document.startViewTransition({ update, types: [type] })
+  } catch {
+    return document.startViewTransition(update)
+  }
 }
 
 /**

@@ -100,8 +100,11 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   al final ("Apuntar tal cual"), oculta si coincide con un producto (también en plural); si nada empieza así, es lo ÚNICO
   que sale. "+" o Enter: la coincidencia exacta, si no la primera fila que se ve.
   Lo que falta va en FILAS agrupadas por sección (`items/groupBySection`, en el orden de los pasillos de `sortItems`; sin
-  sección = «Otros»): círculo a la izquierda = "ya lo tengo", lo QUITA (optimista, con "Deshacer"); el resto de la fila
-  (dibujo, nombre, nota, «···») abre cantidad y nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
+  sección = «Otros»): toda la fila (círculo, dibujo, nombre, nota) = "ya lo tengo", lo QUITA (optimista, con "Deshacer"; al pulsar
+  se marca el círculo); SOLO el botón «···» de la derecha abre cantidad y nota, en un modal CENTRADO que nace de su fila
+  (`items/ItemDialog` + `items/itemMorph`: View Transitions con tipos `item-open`/`item-close`; la fila crece hasta ser el
+  panel, dibujo y nombre vuelan, el resto sube; CSS en index.css). Se centra en `visualViewport` para que el teclado del
+  iPhone no tape la nota. Lo que se puede apuntar (buscador, sección) es una `components/CatalogRow`:
   «+» aceituna, o «Apuntado» si ya está (un toque lo quita). «Utilizado recientemente» = rejilla de fichas cuadradas (4 por fila en el móvil, 8 en escritorio: dibujo, nombre y «+» en la esquina), solo las 8 más recientes y el resto con «Ver todas» (ahí se elige, no se lee; y así no obliga a bajar). Los nombres NUNCA se cortan. SIN carrito ni tachado: la lista es SOLO lo que falta; quitar = `DELETE`
   del item (no hay estado "cogido": V10 borró `checked`/`checked_by`/`checked_at`; `itemCount` de `ListSummary` = lo que
   falta). Lo que cambia de sitio se anima con View Transitions (`lib/viewTransition.ts`: mismo `view-transition-name` en la
@@ -132,7 +135,7 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   (también el dibujo de una lista: `LIST_DRAWING_URL`). Producto nuevo en el catálogo = regla nueva (y dibujo si hace
   falta): el test `drawings.test.ts` exige dibujo propio para todo el catálogo. Recetas: sus ingredientes principales
   dibujados (`recipes/RecipeArt`, lista en `drawings.ts`).
-  Movimiento: solo el que responde a una acción (los productos que viajan o se recolocan, el contador que salta
+  Movimiento: solo el que responde a una acción (los productos que viajan o se recolocan, el modal que nace de su fila, el contador que salta
   con `animate-bump`, números con `animate-pop-in`, paneles que se abren) y UNA demostración en la entrada
   (`components/ListDemo`). Nada de animaciones de entrada por sección ni en bucle. Las de CSS las anula el bloque
   `prefers-reduced-motion` de index.css; las de JS comprueban `prefersReducedMotion()`.

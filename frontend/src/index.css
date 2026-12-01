@@ -66,6 +66,8 @@
   --rail-width: 15rem;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Muelle suave: se pasa un 4 % y vuelve. Para lo que "se levanta" (el modal que nace de su fila) */
+  --ease-spring: linear(0, 0.087, 0.274, 0.483, 0.67, 0.817, 0.921, 0.986, 1.021, 1.036, 1.038, 1.033, 1.025, 1.017, 1.011, 1.006, 1.002, 1);
 }
 
 @theme inline {
@@ -164,6 +166,146 @@
 ::view-transition-group(*) {
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out);
+}
+
+/* Un producto de la lista se abre en un modal que NACE DE SU FILA (items/itemMorph.ts):
+   1. la fila se levanta (le sale sombra, se redondea) y crece hasta ser el panel, con un muelle suave;
+   2. el dibujo vuela hasta arriba del modal dando un saltito, como al coger algo de la balda, y el
+      nombre vuela hasta ser el título; llegan un poco después que el panel;
+   3. cuando el panel ya casi está, sube el resto (cantidad y nota). Ese resto solo es una pieza
+      aparte al abrir (tipo item-open); al cerrar va dentro del panel.
+   Al cerrar (tipo item-close), al revés y sin rebote: el contenido del panel se va enseguida, la
+   tarjeta vacía se encoge hasta su fila mientras el velo se aclara al mismo ritmo, y al posarse
+   pierde la sombra y aparece la fila. El z-index pone cada pieza encima de la anterior. */
+::view-transition-group(item-overlay) {
+  z-index: 1;
+}
+
+::view-transition-new(item-overlay) {
+  animation: 320ms ease-out both item-fade-in;
+}
+
+::view-transition-old(item-overlay) {
+  animation: 420ms ease-in-out both item-fade-out;
+}
+
+::view-transition-group(item-sheet) {
+  z-index: 2;
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* La tarjeta: recorta lo de dentro y lleva el fondo y la sombra (los de la fila pasan a ser los del
+   panel al levantarse, y al revés al posarse) */
+::view-transition-image-pair(item-sheet) {
+  overflow: clip;
+  border-radius: calc(var(--radius) + 10px);
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  animation: item-lift 520ms var(--ease-out) both;
+}
+
+/* Dentro de la tarjeta que crece: la fila se funde enseguida y el modal aparece detrás */
+::view-transition-old(item-sheet) {
+  animation: 160ms ease-out both item-fade-out;
+}
+
+::view-transition-new(item-sheet) {
+  animation: 260ms 90ms ease-out both item-fade-in;
+}
+
+:root:active-view-transition-type(item-open) [data-item-body] {
+  view-transition-name: item-body;
+}
+
+::view-transition-group(item-body) {
+  z-index: 3;
+}
+
+::view-transition-new(item-body) {
+  animation: 320ms 230ms var(--ease-out) both item-rise-in;
+}
+
+::view-transition-group(item-drawing),
+::view-transition-group(item-name) {
+  z-index: 4;
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-image-pair(item-drawing) {
+  animation: item-hop 560ms var(--ease-out);
+}
+
+/* Cerrar: un poco más corto, con una curva que frena al llegar (sin pasarse de la fila) */
+:root:active-view-transition-type(item-close)::view-transition-group(item-sheet),
+:root:active-view-transition-type(item-close)::view-transition-group(item-drawing),
+:root:active-view-transition-type(item-close)::view-transition-group(item-name) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root:active-view-transition-type(item-close)::view-transition-image-pair(item-sheet) {
+  animation: item-land 420ms ease-in both;
+}
+
+:root:active-view-transition-type(item-close)::view-transition-old(item-sheet) {
+  animation: 110ms ease-out both item-fade-out;
+}
+
+:root:active-view-transition-type(item-close)::view-transition-new(item-sheet) {
+  animation: 160ms 260ms ease-out both item-fade-in;
+}
+
+:root:active-view-transition-type(item-close)::view-transition-image-pair(item-drawing) {
+  animation-duration: 420ms;
+}
+
+/* Sin sombra y con las esquinas de una fila: así se ve en la lista */
+@keyframes item-lift {
+  from {
+    border-radius: var(--radius);
+    box-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+@keyframes item-land {
+  to {
+    border-radius: var(--radius);
+    box-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+@keyframes item-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes item-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes item-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes item-hop {
+  40% {
+    transform: scale(1.14) rotate(-5deg);
+  }
+  75% {
+    transform: scale(0.98) rotate(1deg);
+  }
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio) */
