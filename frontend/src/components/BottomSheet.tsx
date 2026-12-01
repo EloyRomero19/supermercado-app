@@ -59,9 +59,12 @@ export function BottomSheet({ open, onClose, title, description, header, childre
   const [draggedOut, setDraggedOut] = useState(false)
   const keyboard = useKeyboardInset(open)
 
-  useEffect(() => {
+  // Al volver a abrirse, se olvida: se calcula al pintar (como MissingCount), sin un efecto
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
     if (open) setDraggedOut(false)
-  }, [open])
+  }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('button, a, input, textarea')) return

@@ -1,11 +1,11 @@
 import { Ellipsis, X } from 'lucide-react'
-import { useState } from 'react'
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { Item } from '@/api/types'
 import { ProductDrawing } from '@/components/ProductDrawing'
 import { prefersReducedMotion } from '@/lib/layoutAnimation'
 import { cn } from '@/lib/utils'
 import { groupBySection } from './groupBySection'
-import { ItemDialog } from './ItemDialog'
+import { ItemSheet } from './ItemSheet'
 
 type Props = {
   /** Solo lo pendiente, ya ordenado (por sección del súper y luego alfabético) */
@@ -31,17 +31,17 @@ function hintSeen(): boolean {
  * arriba abajo, de una pasada. Cada fila tiene dos partes que se tocan:
  * - la fila (círculo, dibujo, nombre): "ya lo tengo", el producto sale de la lista (con «Deshacer»).
  *   Es lo que se hace en el súper, así que es lo más grande y fácil de acertar;
- * - «···», a la derecha: abre la cantidad y la nota en un modal en el centro
- *   (items/ItemDialog). Solo ahí, para no abrirlo sin querer.
+ * - «···», a la derecha: abre la cantidad y la nota en la hoja que sube desde abajo
+ *   (items/ItemSheet). Solo ahí, para no abrirla sin querer.
  * Sin carrito ni tachado: la lista es SOLO lo que falta.
  */
 export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
-  // El producto abierto en el modal. Se guarda el id (no el objeto): si otro miembro lo cambia en
-  // tiempo real, el modal enseña la versión actual, y si lo quita, el modal se cierra
+  // El producto abierto en la hoja. Se guarda el id (no el objeto): si otro miembro lo cambia en
+  // tiempo real, la hoja enseña la versión actual, y si lo quita, la hoja se cierra
   const [editingId, setEditingId] = useState<string | null>(null)
   const editing = items.find((item) => item.id === editingId) ?? null
   if (editingId !== null && !editing) setEditingId(null)
-  // El último abierto: el modal lo sigue enseñando mientras se desvanece al cerrarse
+  // El último abierto: la hoja lo sigue enseñando mientras baja al cerrarse
   const [shown, setShown] = useState<Item | null>(null)
   if (editing && editing !== shown) setShown(editing)
   // Cada apertura cuenta: la nota empieza de cero aunque se vuelva a abrir el mismo producto
@@ -67,6 +67,14 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
     onTake(item)
   }
 
+  // Siempre las mismas funciones para las filas (memo), que llaman a la versión actual de take/edit
+  const latest = useRef({ take, edit })
+  useLayoutEffect(() => {
+    latest.current = { take, edit }
+  })
+  const onRowTake = useCallback((item: Item) => latest.current.take(item), [])
+  const onRowEdit = useCallback((item: Item) => latest.current.edit(item), [])
+
   if (items.length === 0) {
     return (
       <p data-flip="empty" className="rounded-lg bg-muted px-4 py-5 text-muted-foreground">
@@ -87,7 +95,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
             </h3>
             <ul className="divide-y">
               {group.items.map((item) => (
-                <ItemRow key={item.id} item={item} onTake={() => take(item)} onEdit={() => edit(item)} />
+                <ItemRow key={item.id} item={item} onTake={onRowTake} onEdit={onRowEdit} />
               ))}
             </ul>
           </section>
@@ -95,7 +103,7 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
       </div>
 
       {shown && (
-        <ItemDialog
+        <ItemSheet
           key={`${shown.id}:${opens}`}
           item={shown}
           open={editing !== null}
@@ -115,19 +123,24 @@ export function ItemList({ items, onTake, onQuantity, onNote }: Props) {
  * data-flip / data-drawing: las piezas que anima lib/layoutAnimation; "isolate": la franja de
  * limón de lo recién apuntado va detrás del contenido.
  */
-function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onEdit: () => void }) {
+type RowProps = { item: Item; onTake: (item: Item) => void; onEdit: (item: Item) => void }
+
+// memo: al quitar, apuntar o abrir la hoja solo se vuelve a pintar la fila que cambia, no todas (con
+// listas largas se nota en el móvil). Funciona porque onTake/onEdit no cambian y cada producto
+// conserva su objeto mientras no se modifica.
+const ItemRow = memo(function ItemRow({ item, onTake, onEdit }: RowProps) {
   const [checked, setChecked] = useState(false)
   const described = `${item.name}${item.quantity > 1 ? `, ${item.quantity} unidades` : ''}${item.note ? `, ${item.note}` : ''}`
   const take = () => {
     if (checked) return
     if (prefersReducedMotion()) {
-      onTake()
+      onTake(item)
       return
     }
     setChecked(true)
     // El tiempo justo para ver la marca dibujarse antes de que la fila se vaya: corto, para poder
     // quitar varias seguidas sin esperar
-    setTimeout(onTake, 120)
+    setTimeout(() => onTake(item), 120)
   }
   return (
     <li data-flip={`row:${item.id}`} className="relative isolate flex items-center">
@@ -169,7 +182,7 @@ function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onE
       {/* Aparte y con 44 px: lo único que abre la cantidad y la nota */}
       <button
         type="button"
-        onClick={onEdit}
+        onClick={() => onEdit(item)}
         aria-label={`Cambiar cantidad o nota de ${item.name}`}
         className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
@@ -177,7 +190,7 @@ function ItemRow({ item, onTake, onEdit }: { item: Item; onTake: () => void; onE
       </button>
     </li>
   )
-}
+})
 
 /** Pista para quien la usa por primera vez. */
 function RowHint({ onDismiss }: { onDismiss: () => void }) {
