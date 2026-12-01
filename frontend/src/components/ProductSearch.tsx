@@ -1,5 +1,5 @@
 import { Plus, Search, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { Item, Product } from '@/api/types'
 import { CatalogRow } from '@/components/CatalogRow'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -26,6 +26,19 @@ type Props = {
  * Tras elegir, el campo se vacía.
  */
 export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCustom }: Props) {
+  // Publica su alto (--search-bar-height) para que los avisos salgan justo encima (index.css)
+  const barRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--search-bar-height', `${bar.offsetHeight}px`))
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--search-bar-height')
+    }
+  }, [])
   const [query, setQuery] = useState('')
   const search = useProductSearch(query)
   const inputId = useId()
@@ -99,7 +112,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
       {/* Velo detrás de los resultados: tocar fuera los cierra */}
       {open && <button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 z-30 bg-overlay/60" onClick={done} />}
 
-      <div className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)">
+      <div ref={barRef} className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)">
         <div className="mx-auto w-full max-w-4xl rounded-t-2xl border-t bg-card shadow-float lg:mx-8 lg:w-auto xl:mx-auto">
           {open && (
             <div id={resultsId} className="max-h-[min(30rem,55dvh)] overflow-y-auto overscroll-contain px-4 pt-4 pb-1">

@@ -64,8 +64,23 @@
   --tabbar-height: 4.25rem;
   /* Ancho del menú lateral en escritorio (sustituye a la barra inferior) */
   --rail-width: 15rem;
+  /* Los avisos van abajo, encima de la barra de pestañas y del buscador (este publica su alto en
+     --search-bar-height mientras está en pantalla: components/ProductSearch) */
+  --toast-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--search-bar-height, 0px) + 0.75rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* En escritorio no hay barra de pestañas abajo (es un menú lateral): los avisos, justo sobre el
+   buscador y centrados en el contenido, no en toda la ventana */
+@media (width >= 64rem) {
+  :root {
+    --toast-bottom: calc(var(--search-bar-height, 0px) + 1rem);
+  }
+
+  :root [data-sonner-toaster][data-x-position='center'] {
+    left: calc(50% + var(--rail-width) / 2);
+  }
 }
 
 @theme inline {

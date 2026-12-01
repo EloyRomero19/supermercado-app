@@ -120,7 +120,8 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   de los dibujos; aceituna `#4a5a26` (`primary`) = lo que se toca (botones, "+", el círculo, lo seleccionado; su tono claro
   `secondary` para "Apuntado" y la pestaña activa); limón `#f2d23c` (`highlight`) = lo que cuenta y el "Deshacer" de los
   avisos; garbanzo `#efeae2` (`muted`) = campos, fondo de cada dibujo, bloques suaves; tomate `#c8372d` (`destructive`) =
-  borrar/errores; gris cálido (`muted-foreground`) = lo secundario. Los avisos (sonner) van en tinta con letra blanca.
+  borrar/errores; gris cálido (`muted-foreground`) = lo secundario. Los avisos (sonner) van en tinta con letra blanca, ABAJO encima del buscador y la barra de pestañas (`--toast-bottom`;
+  el buscador publica su alto en `--search-bar-height`): arriba, en la app instalada, salían como un fogonazo bajo la barra de estado.
   Una sola fuente: Atkinson Hyperlegible Next (escala 13/15/17/20/28/44 px; pesos 400/600/700 y 800 solo para títulos
   y "Faltan N"). Títulos de sección en negrita pequeña con su número en gris, sin mayúsculas ni subrayados.
   Radios: paneles, campos y dibujos 10px, paneles que suben 20px, botones en píldora (`rounded-full`). Sombra
