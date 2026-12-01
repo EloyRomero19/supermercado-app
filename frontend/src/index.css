@@ -57,6 +57,8 @@
 
   /* Velo detrás de paneles y diálogos */
   --overlay: oklch(0.225 0.004 345.6 / 0.45);
+  /* El mismo velo, más suave: el tramo intermedio del degradado de bg-scrim */
+  --overlay-soft: oklch(0.225 0.004 345.6 / 0.2);
   /* Sombra solo para lo que flota (paneles, menús, el buscador) */
   --shadow-float: 0 12px 32px -8px oklch(0.225 0.004 345.6 / 0.22), 0 2px 6px oklch(0.225 0.004 345.6 / 0.08);
 
@@ -166,6 +168,19 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Velo de modales y paneles: un degradado que NO oscurece la parte de arriba y se va cerrando hacia
+   abajo, donde están el panel o el diálogo. En la app instalada, la barra de estado del móvil (hora,
+   batería) no se oscurece con la página: un velo entero dejaba una franja blanca arriba que, al
+   cerrar, daba un corte de oscuro a blanco. Así arriba siempre es blanco, como la barra. */
+@utility bg-scrim {
+  background: linear-gradient(
+    to bottom,
+    transparent calc(env(safe-area-inset-top) + 0.5rem),
+    var(--overlay-soft) 30%,
+    var(--overlay) 70%
+  );
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio) */

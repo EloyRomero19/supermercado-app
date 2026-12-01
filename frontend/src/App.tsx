@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppLayout } from './layout/AppLayout'
@@ -17,11 +16,8 @@ import { RecipesPage } from './pages/RecipesPage'
 import { UpdatePrompt } from './pwa/UpdatePrompt'
 import { OfflineBanner } from '@/components/OfflineBanner'
 import { Toaster } from '@/components/ui/sonner'
-import { syncThemeColorWithOverlays } from '@/lib/themeColor'
 
 function App() {
-  // La barra de estado del móvil se oscurece con los velos de modales y paneles (lib/themeColor)
-  useEffect(() => syncThemeColorWithOverlays(), [])
   return (
     <BrowserRouter>
       <AuthProvider>

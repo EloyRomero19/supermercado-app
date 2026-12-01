@@ -49,7 +49,8 @@ function useKeyboardInset(active: boolean) {
  * - Se cierra arrastrándolo hacia abajo desde el asa o la cabecera (o con un gesto rápido).
  * - Sube por encima del teclado del iPhone y respeta la zona de la barra de inicio.
  * - En escritorio no ocupa todo el ancho: va centrado sobre el contenido (a la derecha del menú).
- * - El velo oscurece también la barra de estado de la app instalada (data-overlay, lib/themeColor).
+ * - El velo es un degradado que no oscurece arriba (bg-scrim en index.css): sin corte con la barra
+ *   de estado del móvil.
  */
 export function BottomSheet({ open, onClose, title, description, header, children, className }: Props) {
   const contentRef = useRef<HTMLDivElement>(null)

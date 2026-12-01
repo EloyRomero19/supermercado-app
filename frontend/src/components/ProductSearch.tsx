@@ -110,7 +110,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
   return (
     <>
       {/* Velo detrás de los resultados: tocar fuera los cierra */}
-      {open && <button type="button" tabIndex={-1} aria-hidden="true" data-overlay="0.27" className="fixed inset-0 z-30 bg-overlay/60" onClick={done} />}
+      {open && <button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 z-30 bg-scrim opacity-60" onClick={done} />}
 
       <div ref={barRef} className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)">
         <div className="mx-auto w-full max-w-4xl rounded-t-2xl border-t bg-card shadow-float lg:mx-8 lg:w-auto xl:mx-auto">
