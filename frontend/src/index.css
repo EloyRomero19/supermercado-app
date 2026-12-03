@@ -67,8 +67,11 @@
   /* Ancho del menú lateral en escritorio (sustituye a la barra inferior) */
   --rail-width: 15rem;
   /* Los avisos van abajo, encima de la barra de pestañas y del buscador (este publica su alto en
-     --search-bar-height mientras está en pantalla: components/ProductSearch) */
-  --toast-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--search-bar-height, 0px) + 0.75rem);
+     --search-bar-height mientras está en pantalla: components/ProductSearch). Con el teclado del
+     iPhone abierto, el buscador se pone encima del teclado (--keyboard-inset) y los avisos con él. */
+  --toast-bottom: calc(
+    max(var(--tabbar-height) + env(safe-area-inset-bottom), var(--keyboard-inset, 0px)) + var(--search-bar-height, 0px) + 0.75rem
+  );
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

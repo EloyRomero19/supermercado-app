@@ -94,7 +94,7 @@ docker compose -f docker-compose.prod.yml up -d --build   # producción (ver REA
   que se vació por última vez, guardado por lista en `localStorage`: `lists/shoppingProgress`) y las iniciales de los miembros. Después: lo que falta (`items/ItemList`), «Otras
   veces» (`items/RecentItems`) y, al final, las secciones (`products/SectionLinks`, cada una abre `pages/CategoryPage` en
   `/listas/:listId/seccion/:categoryId`: todos sus productos de la A a la Z, en filas). Buscador FIJO abajo, encima de la
-  barra de pestañas (`components/ProductSearch`: resultados en filas que suben). SOLO se enseñan los productos cuyo nombre
+  barra de pestañas (`components/ProductSearch`: resultados en filas que suben; con el teclado del iPhone abierto se pone encima del teclado con `lib/keyboard`, como `BottomSheet`, porque Safari ignora `interactive-widget`; el campo lleva `name="q"` y el form `role="search"` porque Safari ignora `autocomplete="off"` y llegaba a ofrecer la tarjeta bancaria). Qué se enseña y qué apunta Enter: `products/searchMatches`; un Enter pulsado mientras aún busca se apunta al llegar los resultados. SOLO se enseñan los productos cuyo nombre
   EMPIEZA por lo escrito (con la ñ como letra propia: "pan" no enseña "Pañales"), más el singular de un plural ("tomates" →
   "Tomate"); nada de "lo contiene en medio" ni de la similitud del backend: despistan. Lo escrito tal cual es UNA FILA MÁS
   al final ("Apuntar tal cual"), oculta si coincide con un producto (también en plural); si nada empieza así, es lo ÚNICO

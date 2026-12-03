@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { searchProducts } from '../api/products'
 import type { Product } from '../api/types'
 
@@ -18,21 +18,31 @@ export type ProductSearchState =
  * - Debounce: espera 250 ms sin teclear antes de pedir nada (no una petición por letra).
  * - Cancelación: si llega texto nuevo, aborta la petición anterior. Sin esto, una respuesta
  *   lenta de "le" podría llegar después de la de "leche" y pisar los resultados buenos.
+ *
+ * `onSettled` se llama al llegar los resultados de un texto (vacíos si ha fallado): sirve para
+ * terminar algo que esperaba por ellos (pulsar «OK» antes de que lleguen, en ProductSearch).
  */
-export function useProductSearch(query: string): ProductSearchState {
+export function useProductSearch(query: string, onSettled?: (query: string, products: Product[]) => void): ProductSearchState {
   const q = query.trim()
   const [result, setResult] = useState<SearchResult | null>(null)
+  // useEffectEvent: ve siempre el onSettled más reciente sin ser dependencia del efecto (si lo
+  // fuera, cada render con una función nueva cancelaría la búsqueda y la volvería a lanzar)
+  const settled = useEffectEvent((query: string, products: Product[]) => onSettled?.(query, products))
 
   useEffect(() => {
     if (!q) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
       searchProducts(q, LIMIT, controller.signal)
-        .then((products) => setResult({ query: q, products, error: null }))
+        .then((products) => {
+          setResult({ query: q, products, error: null })
+          settled(q, products)
+        })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return
           const message = error instanceof Error ? error.message : 'Error al buscar'
           setResult({ query: q, products: [], error: message })
+          settled(q, [])
         })
     }, DEBOUNCE_MS)
 

@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { Item, Product } from '@/api/types'
 import { CatalogRow } from '@/components/CatalogRow'
 import { Skeleton } from '@/components/ui/skeleton'
-import { normalize } from '@/products/drawings'
+import { useKeyboard } from '@/lib/keyboard'
+import { matchSearch, submitChoice, type SearchMatches } from '@/products/searchMatches'
 import { useProductSearch } from '@/products/useProductSearch'
 
 type Props = {
@@ -39,32 +40,60 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
       root.style.removeProperty('--search-bar-height')
     }
   }, [])
+  // En el iPhone el teclado tapa lo que va pegado abajo (ver lib/keyboard): mientras se escribe,
+  // la barra se pone justo encima del teclado (la de pestañas queda detrás, su hueco sobra) y los
+  // resultados no pasan de lo que se ve. También lo saben los avisos (--keyboard-inset, index.css).
+  const [focused, setFocused] = useState(false)
+  const keyboard = useKeyboard(focused)
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--keyboard-inset', `${keyboard.inset}px`)
+    return () => {
+      root.style.removeProperty('--keyboard-inset')
+    }
+  }, [keyboard.inset])
+  const keyboardOpen = keyboard.inset > 0
+  // Lo que se ve, menos el campo (4.5rem: h-12 + py-3) y un margen bajo la barra de estado
+  const resultsMaxHeight =
+    keyboardOpen && keyboard.visibleHeight !== null
+      ? `min(30rem, calc(${keyboard.visibleHeight}px - 4.5rem - env(safe-area-inset-top) - 1rem))`
+      : undefined
+
   const [query, setQuery] = useState('')
-  const search = useProductSearch(query)
+  // Enter o "+" pulsado mientras aún se busca (el debounce más la red): se guarda el texto y se
+  // apunta en cuanto llegan sus resultados. Antes no pasaba nada y parecía que la app no respondía.
+  // Es una ref y no estado: no se pinta, solo se consulta al llegar los resultados.
+  const queuedSubmit = useRef<string | null>(null)
+
+  const done = () => {
+    setQuery('')
+    queuedSubmit.current = null
+  }
+  // Enter o "+": lo que coincide exactamente; si no, el primero que se ve; si no, tal cual
+  const commit = (name: string, found: SearchMatches) => {
+    const product = submitChoice(found)
+    if (product) {
+      if (!pendingOf(product.id)) onAdd(product)
+    } else if (!pendingCustom(name)) {
+      onAddCustom(name)
+    }
+    done()
+  }
+
+  const search = useProductSearch(query, (settledQuery, products) => {
+    if (queuedSubmit.current === settledQuery) commit(settledQuery, matchSearch(settledQuery, products))
+  })
   const inputId = useId()
   const resultsId = useId()
   const text = query.trim()
   const open = text.length > 0
 
-  // Comparar sin mayúsculas ni tildes: "platano" encuentra "Plátano"
-  const wanted = normalize(text)
   const ready = search.status === 'done' || search.status === 'error'
-  // Solo lo que EMPIEZA por lo escrito ("leche" → "Leche entera"), y el singular de un plural
-  // ("tomates" → "Tomate"). Lo que solo lo contiene en medio ("avena" → "Bebida de avena"), lo
-  // que es más corto ("turrón de jijona" → "Turrón") o lo que se le parece (la búsqueda por
-  // similitud del backend) no se enseña: despista. Si no queda nada, solo se ve la ficha de
-  // apuntarlo tal cual.
-  const isSameName = (name: string) => wanted === name || wanted === `${name}s` || wanted === `${name}es`
-  // Para "empieza por", la ñ es una letra propia: si no, "pan" enseñaría "Pañales"
-  const strictWanted = withEnye(text)
-  const shown = search.products.filter((product) => {
-    return wanted.length > 0 && (withEnye(product.name).startsWith(strictWanted) || isSameName(normalize(product.name)))
-  })
-  // Exacto también en plural: con "tomates" ya está "Tomate", apuntarlo aparte sería repetirlo
-  const exact = shown.find((product) => isSameName(normalize(product.name)))
-  const showCustom = ready && wanted.length > 0 && !exact
+  const matches = matchSearch(text, search.products)
+  const { shown, exact } = matches
+  // Si no queda nada, solo se ve la fila de apuntarlo tal cual
+  const showCustom = ready && open && !exact
 
-  const done = () => setQuery('')
   const pick = (product: Product) => {
     const pending = pendingOf(product.id)
     if (pending) onTake(pending)
@@ -77,19 +106,10 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
     else onAddCustom(text)
     done()
   }
-  // Enter o "+": lo que coincide exactamente; si no, la primera ficha que se ve
   const submit = () => {
-    if (!text || search.status === 'loading') return
-    if (exact) {
-      if (!pendingOf(exact.id)) onAdd(exact)
-      done()
-    } else if (shown.length === 0) {
-      if (!pendingCustom(text)) onAddCustom(text)
-      done()
-    } else {
-      if (!pendingOf(shown[0].id)) onAdd(shown[0])
-      done()
-    }
+    if (!text) return
+    if (search.status === 'loading') queuedSubmit.current = text
+    else commit(text, matches)
   }
 
   const pendingText = showCustom ? pendingCustom(text) : undefined
@@ -112,10 +132,18 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
       {/* Velo detrás de los resultados: tocar fuera los cierra */}
       {open && <button type="button" tabIndex={-1} aria-hidden="true" className="fixed inset-0 z-30 bg-scrim opacity-60" onClick={done} />}
 
-      <div ref={barRef} className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)">
+      <div
+        ref={barRef}
+        className="bottom-above-tabbar fixed inset-x-0 z-30 lg:left-(--rail-width)"
+        style={keyboardOpen ? { bottom: keyboard.inset } : undefined}
+      >
         <div className="mx-auto w-full max-w-4xl rounded-t-2xl border-t bg-card shadow-float lg:mx-8 lg:w-auto xl:mx-auto">
           {open && (
-            <div id={resultsId} className="max-h-[min(30rem,55dvh)] overflow-y-auto overscroll-contain px-4 pt-4 pb-1">
+            <div
+              id={resultsId}
+              className="max-h-[min(30rem,55dvh)] overflow-y-auto overscroll-contain px-4 pt-4 pb-1"
+              style={resultsMaxHeight ? { maxHeight: resultsMaxHeight } : undefined}
+            >
               {search.status === 'error' && <p className="pb-3 text-sm text-destructive">{search.error}</p>}
 
               {search.status === 'loading' && shown.length === 0 ? (
@@ -161,6 +189,7 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
           </p>
 
           <form
+            role="search"
             className="flex items-center gap-2.5 px-4 py-3"
             onSubmit={(e) => {
               e.preventDefault()
@@ -172,17 +201,30 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
                 ¿Qué falta?
               </label>
               <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              {/* Safari (iPhone) no hace caso de autocomplete="off": adivina qué es cada campo por su
+                  name, id, etiqueta y placeholder, y sin pistas llegaba a ofrecer la tarjeta bancaria.
+                  name="q" (el nombre clásico de una búsqueda), role="search" en el form y sin
+                  autocorrector le dejan claro que esto es un buscador. */}
               <input
                 id={inputId}
+                name="q"
                 type="search"
                 placeholder="Apuntar: leche, pan…"
                 autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 enterKeyHint="done"
                 maxLength={120}
                 value={query}
                 aria-controls={open ? resultsId : undefined}
                 aria-expanded={open}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  // Si se sigue escribiendo, el "OK" pendiente era para otro texto: se olvida
+                  queuedSubmit.current = null
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 onKeyDown={(e) => e.key === 'Escape' && done()}
                 className="h-12 w-full rounded-lg border border-input bg-muted pr-11 pl-12 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-background [&::-webkit-search-cancel-button]:hidden"
               />
@@ -210,9 +252,4 @@ export function ProductSearch({ pendingOf, pendingCustom, onAdd, onTake, onAddCu
       </div>
     </>
   )
-}
-
-/** Como normalize (sin mayúsculas ni tildes) pero conservando la ñ: "Pañales" → "pañales", no "panales". */
-function withEnye(text: string): string {
-  return normalize(text.toLowerCase().replaceAll('ñ', 'nyy')).replaceAll('nyy', 'ñ')
 }

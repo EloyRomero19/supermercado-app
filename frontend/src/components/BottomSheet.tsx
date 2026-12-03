@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { useKeyboard } from '@/lib/keyboard'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -20,29 +21,6 @@ const CLOSE_DISTANCE = 90
 const CLOSE_SPEED = 0.6
 
 /**
- * Cuánto tapa el teclado por abajo. En el iPhone el teclado no encoge la página, se pone encima:
- * sin esto, el panel (pegado abajo) quedaría detrás. En Android (interactive-widget en index.html)
- * la página ya se encoge y esto vale 0.
- */
-function useKeyboardInset(active: boolean) {
-  const [inset, setInset] = useState(0)
-  useEffect(() => {
-    const viewport = window.visualViewport
-    if (!active || !viewport) return
-    const update = () => setInset(Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)))
-    update()
-    viewport.addEventListener('resize', update)
-    viewport.addEventListener('scroll', update)
-    return () => {
-      viewport.removeEventListener('resize', update)
-      viewport.removeEventListener('scroll', update)
-      setInset(0)
-    }
-  }, [active])
-  return inset
-}
-
-/**
  * Panel que sube desde abajo (el Sheet de shadcn/ui, hecho con Radix), como los de las apps del
  * móvil. Radix se encarga del foco, la tecla Escape, el velo y de bloquear el scroll de detrás.
  * Además:
@@ -57,7 +35,7 @@ export function BottomSheet({ open, onClose, title, description, header, childre
   const drag = useRef<{ y: number; t: number; dy: number } | null>(null)
   // Cerrado arrastrando: el panel ya está fuera, así que no repite la animación de salida
   const [draggedOut, setDraggedOut] = useState(false)
-  const keyboard = useKeyboardInset(open)
+  const keyboard = useKeyboard(open).inset
 
   // Al volver a abrirse, se olvida: se calcula al pintar (como MissingCount), sin un efecto
   const [wasOpen, setWasOpen] = useState(open)
